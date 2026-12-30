@@ -1,0 +1,18 @@
+# Render Blueprint: one free web service with the API and the web app.
+services:
+  - type: web
+    name: integralvision
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # The free instance has 512 MB of memory.
+      - key: MAX_CONCURRENT_JOBS
+        value: "1"
+      - key: MAX_IMAGE_MEGAPIXELS
+        value: "32"
+      # Behind Render's proxy all visitors share this limit unless TRUSTED_PROXIES is set.
+      # See docs/deployment.md.
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "120"

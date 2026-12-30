@@ -1,0 +1,89 @@
+[
+  {
+    "id": "leaf",
+    "file": "leaf.jpg",
+    "title": {
+      "en": "Leaf",
+      "es": "Hoja"
+    },
+    "note": {
+      "en": "Curved edges, one pair of functions",
+      "es": "Bordes curvos, un par de funciones"
+    },
+    "width": 1000,
+    "height": 750,
+    "true_area_px2": 149061.2,
+    "scale": null
+  },
+  {
+    "id": "coin",
+    "file": "coin.jpg",
+    "title": {
+      "en": "Coin and ruler",
+      "es": "Moneda y regla"
+    },
+    "note": {
+      "en": "A circle with a real scale in cm",
+      "es": "Un círculo con escala real en cm"
+    },
+    "width": 1000,
+    "height": 750,
+    "true_area_px2": 138542.7,
+    "scale": {
+      "x0": 0.16,
+      "y0": 0.8533333333333334,
+      "x1": 0.86,
+      "y1": 0.8533333333333334,
+      "length": 5,
+      "unit": "cm"
+    }
+  },
+  {
+    "id": "toast",
+    "file": "toast.jpg",
+    "title": {
+      "en": "Toast",
+      "es": "Tostada"
+    },
+    "note": {
+      "en": "Straight edges and a corner",
+      "es": "Bordes rectos y una esquina"
+    },
+    "width": 1000,
+    "height": 750,
+    "true_area_px2": 140401.8,
+    "scale": null
+  },
+  {
+    "id": "lake",
+    "file": "lake.jpg",
+    "title": {
+      "en": "Lake from above",
+      "es": "Lago desde el aire"
+    },
+    "note": {
+      "en": "A complex background",
+      "es": "Un fondo complejo"
+    },
+    "width": 1000,
+    "height": 750,
+    "true_area_px2": 138787.8,
+    "scale": null
+  },
+  {
+    "id": "washer",
+    "file": "washer.jpg",
+    "title": {
+      "en": "Metal washer",
+      "es": "Arandela metálica"
+    },
+    "note": {
+      "en": "A hole: the region is split",
+      "es": "Un hueco: la región se divide"
+    },
+    "width": 1000,
+    "height": 750,
+    "true_area_px2": 156944.0,
+    "scale": null
+  }
+]

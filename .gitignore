@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.env.local
+*.log
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+.DS_Store
+.vscode/
+.idea/

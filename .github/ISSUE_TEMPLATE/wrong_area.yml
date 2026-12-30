@@ -1,0 +1,16 @@
+name: Wrong area or wrong outline
+description: The measurement does not match reality
+labels: [accuracy]
+body:
+  - type: textarea
+    id: data
+    attributes:
+      label: Result and expected value
+      description: The "Download data" button gives a JSON file with everything needed. It does not contain your photo.
+    validations:
+      required: true
+  - type: dropdown
+    id: cause
+    attributes:
+      label: What looks wrong?
+      options: [The outline, The fitted curves, The numbers or formulas, The real units, Not sure]
