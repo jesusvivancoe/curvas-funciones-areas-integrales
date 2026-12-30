@@ -2,16 +2,14 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Cyanotype: Prussian blue and white, the first blueprint and an early photograph.
-   Yellow is reserved for the measured region and the main action. */
+/* White paper, black ink. Yellow is reserved for the measured region. */
 :root {
-  --ground: #f1f6fc;
-  --surface: #ffffff;
-  --line: #ccdaeb;
-  --grid: #dbe6f3;
-  --ink: #0e2747;
-  --muted: #48607f;
-  --accent: #0f3d7a;
+  --ground: #ffffff;
+  --line: #d9dde3;
+  --grid: #eceff3;
+  --ink: #15181d;
+  --muted: #5b6370;
+  --accent: #15181d;
   --on-accent: #ffffff;
   --region: #f2c230;
   --upper: #1f6fd6;
@@ -20,14 +18,13 @@
   color-scheme: light;
 }
 .dark {
-  --ground: #0b2545;
-  --surface: #0f2c55;
-  --line: #2b4f82;
-  --grid: #1c3f6e;
-  --ink: #eff6ff;
-  --muted: #abc3e2;
-  --accent: #f2c230;
-  --on-accent: #0b2545;
+  --ground: #14171c;
+  --line: #353b45;
+  --grid: #272c34;
+  --ink: #f0f2f5;
+  --muted: #a4adba;
+  --accent: #f0f2f5;
+  --on-accent: #14171c;
   --region: #f2c230;
   --upper: #4a94f0;
   --lower: #e8604c;
@@ -37,7 +34,6 @@
 
 @theme inline {
   --color-ground: var(--ground);
-  --color-surface: var(--surface);
   --color-line: var(--line);
   --color-grid: var(--grid);
   --color-ink: var(--ink);
@@ -49,7 +45,7 @@
   --color-lower: var(--lower);
   --color-danger: var(--danger);
   --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
-  --font-display: 'STIX Two Text', 'Times New Roman', serif;
+  --font-serif: 'CMU Serif', 'Latin Modern Roman', 'Times New Roman', serif;
 }
 
 @layer base {
@@ -63,8 +59,9 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    line-height: 1.12;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    line-height: 1.15;
     text-wrap: balance;
   }
   button,
@@ -97,24 +94,43 @@
     @apply btn bg-accent text-on-accent hover:opacity-90;
   }
   .btn-quiet {
-    @apply btn border border-line bg-surface text-ink hover:border-muted;
+    @apply btn border border-line text-ink hover:border-muted;
   }
-  .panel {
-    @apply border border-line bg-surface;
+  .btn-text {
+    @apply btn px-3 font-medium text-muted hover:text-ink;
   }
   .field {
-    @apply min-h-11 rounded-md border border-line bg-surface px-3 text-ink;
-  }
-  .graph-paper {
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 28px 28px;
+    @apply min-h-11 rounded-md border border-line px-3 text-ink;
   }
 }
 
+/* A LaTeX article on the web. */
+.article {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+@media (min-width: 40rem) {
+  .article p {
+    text-align: justify;
+  }
+}
+.article > section + section {
+  margin-top: 1.9rem;
+}
+.article h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.article p {
+  margin-top: 0.6rem;
+  hyphens: auto;
+}
+
 .katex {
-  font-size: 1.06em;
+  font-size: 1em;
 }
 .formula {
   overflow-x: auto;

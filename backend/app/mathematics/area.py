@@ -111,7 +111,9 @@ def measure(
     """Run every method on a boolean mask. `s` = original pixels per mask pixel."""
     n_pixels = int(mask.sum())
     if n_pixels < 25:
-        raise UserError("selection_too_small", "The selection is too small to measure.", 422)
+        raise UserError(
+            "selection_too_small", "La selección es demasiado pequeña para medirla.", 422
+        )
     s2 = s * s
     h_img = mask.shape[0]
 

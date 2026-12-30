@@ -67,7 +67,7 @@ def analyze(
     if mask_data is not None:
         mask, method = load_mask(mask_data, image.rgb.shape[:2]), "provided_mask"
         if not mask.any():
-            raise UserError("empty_selection", "The selection is empty.", 422)
+            raise UserError("empty_selection", "La selección está vacía.", 422)
         if mask[0].any() or mask[-1].any() or mask[:, 0].any() or mask[:, -1].any():
             codes.append("touches_border")
     else:
@@ -87,10 +87,12 @@ def analyze(
         ref = math.hypot(dx, dy)
         if ref < 8 * s:
             raise UserError(
-                "reference_too_short", "The scale reference is too short. Draw a longer line.", 422
+                "reference_too_short",
+                "La referencia es demasiado corta. Dibuja una línea más larga.",
+                422,
             )
         if scale["unit"] not in CM_PER_UNIT:
-            raise UserError("bad_unit", "Unknown unit.", 422)
+            raise UserError("bad_unit", "Unidad desconocida.", 422)
         physical = to_physical(m["area_px2"], integral["area"], m["edge_range_px2"], ref,
                                scale["length"], scale["unit"], s)
         codes.append("scale_perspective")

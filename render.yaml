@@ -1,7 +1,7 @@
 # Render Blueprint: one free web service with the API and the web app.
 services:
   - type: web
-    name: integralvision
+    name: integrarea
     runtime: docker
     plan: free
     healthCheckPath: /api/health
@@ -13,6 +13,6 @@ services:
       - key: MAX_IMAGE_MEGAPIXELS
         value: "32"
       # Behind Render's proxy all visitors share this limit unless TRUSTED_PROXIES is set.
-      # See docs/deployment.md.
+      # See docs/despliegue.md.
       - key: RATE_LIMIT_PER_MINUTE
         value: "120"

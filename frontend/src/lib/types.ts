@@ -1,7 +1,8 @@
 /** Mirrors backend/app/api/schemas.py */
-export type Lang = 'en' | 'es'
-export type Text = Record<Lang, string>
-export type Warning = Text & { code: string }
+export interface Warning {
+  code: string
+  text: string
+}
 export type Unit = 'mm' | 'cm' | 'm' | 'in'
 
 export interface ImageInfo {
@@ -73,8 +74,9 @@ export interface Slices {
 }
 
 export interface Step {
-  title: Text
-  text: Text
+  title: string
+  /** LaTeX between dollar signs. */
+  text: string
   latex: string[]
 }
 
@@ -120,8 +122,8 @@ export interface Analysis {
 
 export interface Example {
   id: string
-  title: Text
-  note: Text
+  title: string
+  note: string
   url: string
   width: number
   height: number

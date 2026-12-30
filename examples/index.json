@@ -2,14 +2,8 @@
   {
     "id": "leaf",
     "file": "leaf.jpg",
-    "title": {
-      "en": "Leaf",
-      "es": "Hoja"
-    },
-    "note": {
-      "en": "Curved edges, one pair of functions",
-      "es": "Bordes curvos, un par de funciones"
-    },
+    "title": "Hoja",
+    "note": "Bordes curvos",
     "width": 1000,
     "height": 750,
     "true_area_px2": 149061.2,
@@ -18,14 +12,8 @@
   {
     "id": "coin",
     "file": "coin.jpg",
-    "title": {
-      "en": "Coin and ruler",
-      "es": "Moneda y regla"
-    },
-    "note": {
-      "en": "A circle with a real scale in cm",
-      "es": "Un círculo con escala real en cm"
-    },
+    "title": "Moneda",
+    "note": "Un círculo con regla en cm",
     "width": 1000,
     "height": 750,
     "true_area_px2": 138542.7,
@@ -41,14 +29,8 @@
   {
     "id": "toast",
     "file": "toast.jpg",
-    "title": {
-      "en": "Toast",
-      "es": "Tostada"
-    },
-    "note": {
-      "en": "Straight edges and a corner",
-      "es": "Bordes rectos y una esquina"
-    },
+    "title": "Tostada",
+    "note": "Rectas y una esquina",
     "width": 1000,
     "height": 750,
     "true_area_px2": 140401.8,
@@ -57,14 +39,8 @@
   {
     "id": "lake",
     "file": "lake.jpg",
-    "title": {
-      "en": "Lake from above",
-      "es": "Lago desde el aire"
-    },
-    "note": {
-      "en": "A complex background",
-      "es": "Un fondo complejo"
-    },
+    "title": "Lago",
+    "note": "Un fondo complejo",
     "width": 1000,
     "height": 750,
     "true_area_px2": 138787.8,
@@ -73,14 +49,8 @@
   {
     "id": "washer",
     "file": "washer.jpg",
-    "title": {
-      "en": "Metal washer",
-      "es": "Arandela metálica"
-    },
-    "note": {
-      "en": "A hole: the region is split",
-      "es": "Un hueco: la región se divide"
-    },
+    "title": "Arandela",
+    "note": "Una forma con hueco",
     "width": 1000,
     "height": 750,
     "true_area_px2": 156944.0,

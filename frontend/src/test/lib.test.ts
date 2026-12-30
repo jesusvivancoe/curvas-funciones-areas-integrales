@@ -32,11 +32,11 @@ describe('strips drawn in the browser', () => {
 describe('format', () => {
   it('shows about three digits', () => {
     expect([0, 0.01234, 7.1234, 123.45, 15005.7].map(sig)).toEqual([
-      '0.00', '0.0123', '7.12', '123.5', '15,006',
+      '0.00', '0.0123', '7.12', '123.5', '15\\,006',
     ])
   })
   it('has no negative zero', () => {
-    expect([-0.0001, 1.234, -2].map(percent)).toEqual(['0.00 %', '+1.23 %', '-2.00 %'])
+    expect([-0.0001, 1.234, -2].map(percent)).toEqual(['0.00\u202f%', '+1.23\u202f%', '-2.00\u202f%'])
   })
   it('makes round ticks', () => {
     expect(ticks(90, 910, 5)).toEqual([200, 400, 600, 800])

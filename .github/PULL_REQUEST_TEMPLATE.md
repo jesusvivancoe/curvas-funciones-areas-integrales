@@ -1,10 +1,10 @@
-## What changes
+## Qué cambia
 
-## Why
+## Por qué
 
-## How it was checked
+## Cómo se comprobó
 
-- [ ] `ruff check . && pytest` in `backend/`
-- [ ] `npm run typecheck && npm run lint && npm test && npm run build` in `frontend/`
-- [ ] If the maths changed: a test compares it with an area known from geometry
-- [ ] If the interface changed: checked on a narrow screen, in both themes and both languages
+- [ ] `ruff check . && pytest` en `backend/`
+- [ ] `npm run typecheck && npm run lint && npm test && npm run build` en `frontend/`
+- [ ] Si cambian las matemáticas: una prueba las compara con un área conocida por geometría
+- [ ] Si cambia la interfaz: revisada en pantalla estrecha y en los dos temas

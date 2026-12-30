@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
-import { useI18n } from '../lib/i18n'
+import { t } from '../lib/texts'
 import { useWidth } from '../lib/useWidth'
+import { Tex } from './Tex'
 
 /* A pebble between two curves with an area known in closed form.
    With u = (x - 5) / 4: f = 3 + r(1 + 0.3u) * 2.1 and g = 3 - r(1 - 0.35u) * 1.5, r = sqrt(1 - u^2).
@@ -13,7 +14,6 @@ const A = 1
 const B = 9
 
 export function HeroPlane() {
-  const { t } = useI18n()
   const [n, setN] = useState(12)
   const [ref, width] = useWidth<HTMLDivElement>(600)
   const id = useId()
@@ -34,8 +34,8 @@ export function HeroPlane() {
     }).join('')
 
   return (
-    <div className="min-w-0">
-      <div ref={ref} className="panel overflow-hidden">
+    <div className="mx-auto max-w-xl">
+      <div ref={ref} className="overflow-hidden">
         <svg width={width} height={h} role="img" aria-label={t('heroAlt')} className="block">
           <g stroke="var(--grid)">
             {Array.from({ length: 9 }, (_, i) => (
@@ -54,7 +54,7 @@ export function HeroPlane() {
               height={(r.top - r.bottom) * k}
               fill="var(--region)"
               fillOpacity={0.62}
-              stroke="var(--surface)"
+              stroke="var(--ground)"
               strokeWidth={n > 60 ? 0 : 1.5}
             />
           ))}
@@ -62,7 +62,7 @@ export function HeroPlane() {
             <path d={path(upper)} stroke="var(--upper)" />
             <path d={path(lower)} stroke="var(--lower)" />
           </g>
-          <g fill="var(--ink)" fontFamily="var(--font-display)" fontStyle="italic" fontSize={20}>
+          <g fill="var(--ink)" fontFamily="var(--font-serif)" fontStyle="italic" fontSize={20}>
             <text x={X(6.9)} y={Y(5.4)}>
               f(x)
             </text>
@@ -72,9 +72,9 @@ export function HeroPlane() {
           </g>
         </svg>
       </div>
-      <div className="mt-4 flex items-center gap-4">
-        <label htmlFor={id} className="shrink-0 font-semibold">
-          {t('heroStrips')}: <span className="inline-block w-8 tabular-nums">{n}</span>
+      <div className="mt-2 flex items-center gap-4 font-serif">
+        <label htmlFor={id} className="shrink-0">
+          {t('heroStrips')}: <span className="inline-block w-8">{n}</span>
         </label>
         <input
           id={id}
@@ -86,20 +86,10 @@ export function HeroPlane() {
           className="h-11 w-full"
         />
       </div>
-      <dl className="grid grid-cols-3 gap-3">
-        {(
-          [
-            ['heroSum', sum],
-            ['heroArea', EXACT],
-            ['heroGap', sum - EXACT],
-          ] as const
-        ).map(([key, value]) => (
-          <div key={key}>
-            <dt className="text-sm text-muted">{t(key)}</dt>
-            <dd className="font-display text-xl sm:text-2xl">{value.toFixed(3)}</dd>
-          </div>
-        ))}
-      </dl>
+      <div data-testid="gap" data-value={sum - EXACT}>
+        <Tex block>{`\\sum_{i=1}^{${n}} h(x_i)\\,\\Delta x = ${sum.toFixed(3)}\\qquad \\int_a^b h(x)\\,dx = ${EXACT.toFixed(3)}`}</Tex>
+      </div>
+      <p className="mt-1 text-center font-serif text-muted">{t('heroText')}</p>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-"""IntegralVision API. Run with: uvicorn app.main:app"""
+"""Integrárea API. Run with: uvicorn app.main:app"""
 
 from __future__ import annotations
 
@@ -18,12 +18,12 @@ from app.api.routes import router
 from app.config import settings
 from app.errors import UserError
 
-log = logging.getLogger("integralvision")
+log = logging.getLogger("integrarea")
 
 app = FastAPI(
-    title="IntegralVision API",
+    title="Integrárea API",
     version=__version__,
-    description="From images to integral calculus. Uploads are processed in memory and discarded.",
+    description="De una foto a una integral. Las imágenes se procesan en memoria y se descartan.",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
     redoc_url=None,
@@ -43,14 +43,14 @@ async def user_error(_: Request, exc: UserError) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
     fields = ", ".join(sorted({str(e["loc"][-1]) for e in exc.errors()}))
-    return _error(422, "bad_parameter", f"Missing or invalid: {fields}.")
+    return _error(422, "bad_parameter", f"Falta o no es válido: {fields}.")
 
 
 @app.exception_handler(Exception)
 async def unexpected(request: Request, exc: Exception) -> JSONResponse:
     # Type and route only: messages could contain data from the upload.
     log.error("Unhandled %s in %s", type(exc).__name__, request.url.path)
-    return _error(500, "internal", "Something failed on the server. Try again.")
+    return _error(500, "internal", "Algo falló en el servidor. Inténtalo de nuevo.")
 
 
 @app.middleware("http")

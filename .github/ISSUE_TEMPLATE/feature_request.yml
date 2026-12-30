@@ -1,14 +1,12 @@
 name: Idea
-description: Suggest an improvement
+description: Sugiere una mejora
 labels: [enhancement]
 body:
   - type: textarea
-    id: need
     attributes:
-      label: What would you like to do or learn that you cannot today?
+      label: ¿Qué te gustaría hacer o aprender que hoy no puedes?
     validations:
       required: true
   - type: textarea
-    id: idea
     attributes:
-      label: How could it work?
+      label: ¿Cómo podría funcionar?

@@ -7,13 +7,9 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
-class Text(BaseModel):
-    en: str
-    es: str
-
-
-class Warning(Text):
+class Warning(BaseModel):
     code: str
+    text: str
 
 
 class ImageInfo(BaseModel):
@@ -138,8 +134,8 @@ class Latex(BaseModel):
 
 
 class Step(BaseModel):
-    title: Text
-    text: Text
+    title: str
+    text: str = Field(description="Plain text. LaTeX between dollar signs")
     latex: list[str]
 
 
@@ -183,8 +179,8 @@ class Reference(BaseModel):
 
 class Example(BaseModel):
     id: str
-    title: Text
-    note: Text
+    title: str
+    note: str
     url: str
     width: int
     height: int

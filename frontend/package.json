@@ -1,5 +1,5 @@
 {
-  "name": "integralvision-frontend",
+  "name": "integrarea-frontend",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^6.0.2",
-    "@fontsource/stix-two-text": "^6.0.2",
+    "@fontsource/cmu-serif": "^6.0.1",
     "katex": "^0.19.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

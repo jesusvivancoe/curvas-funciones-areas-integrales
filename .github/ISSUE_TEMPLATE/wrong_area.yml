@@ -1,16 +1,14 @@
-name: Wrong area or wrong outline
-description: The measurement does not match reality
+name: Área o contorno incorrecto
+description: La medición no coincide con la realidad
 labels: [accuracy]
 body:
   - type: textarea
-    id: data
     attributes:
-      label: Result and expected value
-      description: The "Download data" button gives a JSON file with everything needed. It does not contain your photo.
+      label: Resultado y valor esperado
+      description: «Opciones y descargas» → «Descargar datos» da un archivo JSON con lo necesario. No contiene tu foto.
     validations:
       required: true
   - type: dropdown
-    id: cause
     attributes:
-      label: What looks wrong?
-      options: [The outline, The fitted curves, The numbers or formulas, The real units, Not sure]
+      label: ¿Qué parece incorrecto?
+      options: [El contorno, Las curvas, Los números o fórmulas, Las unidades reales, No lo sé]

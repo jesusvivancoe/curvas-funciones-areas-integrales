@@ -214,14 +214,13 @@ def test_explanations_quote_the_calculation(name):
     m = measure(SHAPES[name][0], strips=30)
     latex = integral_latex(m["integral"])
     e = explain(m, W, H, latex, None)
-    for lang in ("en", "es"):
-        for mode in ("math", "simple"):
-            text = " ".join(s["text"][lang] for s in e[mode])
-            assert f"{m['area_px2']:,.0f}" in text
-            strips = next(x for x in m["methods"] if x["id"] == "strips")
-            assert f"{strips['area']:,.0f}" in text
-            assert f"{m['integral']['area']:,.0f}" in text
-            assert "nan" not in text.split()
+    strips = next(x for x in m["methods"] if x["id"] == "strips")
+    for mode in ("math", "simple"):
+        text = " ".join(s["text"] for s in e[mode])
+        for area in (m["area_px2"], strips["area"], m["integral"]["area"]):
+            assert f"{area:,.0f}".replace(",", r"\,") in text
+        assert "nan" not in text
+        assert all(s["text"].count("$") % 2 == 0 for s in e[mode])
     assert len(latex["pieces"]) == len(m["integral"]["pieces"])
     for t in [latex["general"], *(v for p in latex["pieces"] for v in p.values())]:
         assert t.count("{") == t.count("}")

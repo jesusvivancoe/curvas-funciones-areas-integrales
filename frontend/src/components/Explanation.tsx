@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
-import { useI18n } from '../lib/i18n'
+import { t } from '../lib/texts'
 import type { Analysis } from '../lib/types'
-import { Tex } from './Tex'
+import { Prose, Tex } from './Tex'
 
 type Mode = 'math' | 'simple'
 const MODES = [
@@ -9,8 +9,8 @@ const MODES = [
   ['simple', 'modeSimple'],
 ] as const
 
+/** Typeset like a LaTeX article: numbered sections, justified text, numbered equations. */
 export function Explanation({ a }: { a: Analysis }) {
-  const { t, lang } = useI18n()
   const [mode, setMode] = useState<Mode>('math')
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
@@ -18,12 +18,11 @@ export function Explanation({ a }: { a: Analysis }) {
     setMode(next)
     document.getElementById(`tab-${next}`)?.focus()
   }
+  const steps = a.explanations[mode]
+  const before = (i: number) => steps.slice(0, i).reduce((n, s) => n + s.latex.length, 0)
   return (
-    <section aria-labelledby="explain" className="min-w-0">
-      <h2 id="explain" className="text-2xl">
-        {t('explainTitle')}
-      </h2>
-      <div role="tablist" aria-labelledby="explain" className="mt-3 flex border-b border-line" onKeyDown={onKey}>
+    <section>
+      <div role="tablist" aria-label={t('modes')} className="flex justify-center gap-6" onKeyDown={onKey}>
         {MODES.map(([id, label]) => (
           <button
             key={id}
@@ -33,30 +32,30 @@ export function Explanation({ a }: { a: Analysis }) {
             aria-controls="steps"
             tabIndex={mode === id ? 0 : -1}
             onClick={() => setMode(id)}
-            className="-mb-px min-h-11 border-b-3 border-transparent px-4 font-semibold text-muted aria-selected:border-accent aria-selected:text-ink"
+            className="min-h-11 border-b-2 border-transparent font-serif text-lg text-muted aria-selected:border-ink aria-selected:text-ink"
           >
             {t(label)}
           </button>
         ))}
       </div>
-      <ol id="steps" role="tabpanel" aria-labelledby={`tab-${mode}`} className="mt-5 space-y-6">
-        {a.explanations[mode].map((s, i) => (
-          <li key={i} className="grid grid-cols-[2rem_minmax(0,1fr)]">
-            <span className="font-display text-xl text-muted">{i + 1}</span>
-            <div className="min-w-0">
-              <h3 className="text-xl">{s.title[lang]}</h3>
-              <p className={`mt-1 max-w-[68ch] ${mode === 'simple' ? 'text-lg' : ''}`}>
-                {s.text[lang]}
-              </p>
-              {s.latex.map((f) => (
-                <Tex key={f} block>
-                  {f}
-                </Tex>
-              ))}
-            </div>
-          </li>
+      <article id="steps" role="tabpanel" aria-labelledby={`tab-${mode}`} className="article mt-6">
+        {steps.map((s, i) => (
+          <section key={`${mode}-${i}`}>
+            <h2>
+              <span className="mr-3">{i + 1}</span>{' '}
+              {s.title}
+            </h2>
+            <p>
+              <Prose>{s.text}</Prose>
+            </p>
+            {s.latex.map((f, j) => (
+              <Tex key={j} block tag={mode === 'math' ? before(i) + j + 1 : undefined}>
+                {f}
+              </Tex>
+            ))}
+          </section>
         ))}
-      </ol>
+      </article>
     </section>
   )
 }

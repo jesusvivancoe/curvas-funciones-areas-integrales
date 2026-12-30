@@ -141,28 +141,23 @@ def washer():
 
 
 ITEMS = [
-    (leaf, "Leaf", "Hoja", "Curved edges, one pair of functions",
-     "Bordes curvos, un par de funciones", None),
-    (coin, "Coin and ruler", "Moneda y regla", "A circle with a real scale in cm",
-     "Un círculo con escala real en cm",
+    (leaf, "Hoja", "Bordes curvos", None),
+    (coin, "Moneda", "Un círculo con regla en cm",
      {"x0": 0.16, "y0": 640 / H, "x1": 0.86, "y1": 640 / H, "length": 5, "unit": "cm"}),
-    (sandwich, "Toast", "Tostada", "Straight edges and a corner",
-     "Bordes rectos y una esquina", None),
-    (lake, "Lake from above", "Lago desde el aire", "A complex background",
-     "Un fondo complejo", None),
-    (washer, "Metal washer", "Arandela metálica", "A hole: the region is split",
-     "Un hueco: la región se divide", None),
+    (sandwich, "Tostada", "Rectas y una esquina", None),
+    (lake, "Lago", "Un fondo complejo", None),
+    (washer, "Arandela", "Una forma con hueco", None),
 ]
 
 
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     index = []
-    for fn, en, es, note_en, note_es, scale in ITEMS:
+    for fn, title, note, scale in ITEMS:
         file, area = fn()
         index.append({
             "id": file.removesuffix(".jpg"), "file": file,
-            "title": {"en": en, "es": es}, "note": {"en": note_en, "es": note_es},
+            "title": title, "note": note,
             "width": W, "height": H, "true_area_px2": area, "scale": scale,
         })
         print(file, area)

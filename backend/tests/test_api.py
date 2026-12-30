@@ -140,7 +140,7 @@ def test_unexpected_errors_do_not_leak(monkeypatch, caplog):
     assert r.status_code == 500
     assert "secret" not in r.text
     assert "secret-content" not in " ".join(
-        x.getMessage() for x in caplog.records if x.name == "integralvision")
+        x.getMessage() for x in caplog.records if x.name == "integrarea")
 
 
 def test_cors(client):

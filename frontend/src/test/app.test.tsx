@@ -1,14 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ReactNode } from 'react'
 import App from '../App'
 import Result from '../components/Result'
-import { I18nProvider } from '../lib/i18n'
+import { int, texInt } from '../lib/format'
 import type { Analysis } from '../lib/types'
 import raw from './fixtures.json'
 
 const { circle, ring } = raw as unknown as Record<'circle' | 'ring', Analysis>
-const show = (ui: ReactNode) => render(<I18nProvider>{ui}</I18nProvider>)
+/** The matcher turns every kind of space into a normal one. */
+const plain = (text: string) => text.replace(/\s/g, ' ')
 const png = (name = 'photo.png', type = 'image/png') => new File(['x'], name, { type })
 
 function server(routes: Record<string, () => Response | Promise<Response>>) {
@@ -23,13 +23,13 @@ const failure = (code: string, status: number) =>
   Response.json({ error: { code, message: code } }, { status })
 
 const upload = (file: File) =>
-  fireEvent.change(screen.getByLabelText('Analyze an image', { selector: 'input' }), {
+  fireEvent.change(screen.getByLabelText('Analizar una imagen', { selector: 'input' }), {
     target: { files: [file] },
   })
 
 function result(a: Analysis, props = {}) {
   const spies = { onDegree: vi.fn(), onFigure: vi.fn(), onAdjust: vi.fn(), onOther: vi.fn() }
-  show(<Result a={a} imageUrl="blob:x" trueArea={null} busy={false} {...spies} {...props} />)
+  render(<Result a={a} imageUrl="blob:x" trueArea={null} busy={false} {...spies} {...props} />)
   return spies
 }
 
@@ -38,40 +38,38 @@ describe('start page', () => {
     server({
       '/api/examples': () =>
         Response.json([
-          { id: 'leaf', title: { en: 'Leaf', es: 'Hoja' }, note: { en: 'n', es: 'n' }, url: '/l',
+          { id: 'leaf', title: 'Hoja', note: 'n', url: '/l',
             width: 4, height: 3, true_area_px2: 1, scale: null },
         ]),
     })
-    show(<App />)
+    render(<App />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'See the world through integrals.')
-    expect(screen.getByRole('button', { name: 'Analyze an image' })).toBeEnabled()
-    expect(await screen.findByRole('button', { name: /Leaf/ })).toBeInTheDocument()
+      'Mira el mundo a través de integrales')
+    expect(screen.getByRole('button', { name: 'Analizar una imagen' })).toBeEnabled()
+    expect(await screen.findByRole('button', { name: /Hoja/ })).toBeInTheDocument()
   })
 
   it('offers to retry when the examples fail', async () => {
     let calls = 0
     server({ '/api/examples': () => (calls++ ? Response.json([]) : failure('internal', 500)) })
-    show(<App />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
-    await waitFor(() => expect(screen.queryByText(/could not be loaded/)).toBeNull())
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Reintentar' }))
+    await waitFor(() => expect(screen.queryByText(/No se pudieron cargar/)).toBeNull())
   })
 
-  it('switches language and theme', async () => {
+  it('switches theme and remembers it', async () => {
     server({})
-    show(<App />)
-    await userEvent.selectOptions(screen.getByLabelText('Language'), 'es')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Mira el mundo')
-    expect(document.documentElement.lang).toBe('es')
+    render(<App />)
     const before = document.documentElement.classList.contains('dark')
     await userEvent.click(screen.getByRole('button', { name: /Usar tema/ }))
     expect(document.documentElement.classList.contains('dark')).toBe(!before)
+    expect(localStorage.getItem('iv-theme')).toBe(before ? 'light' : 'dark')
   })
 
   it('makes the strips of the hero converge', () => {
     server({})
-    show(<App />)
-    const gap = () => Math.abs(Number(screen.getByText('Difference').nextSibling!.textContent))
+    render(<App />)
+    const gap = () => Math.abs(Number(screen.getByTestId('gap').dataset.value))
     const wide = gap()
     fireEvent.change(screen.getByRole('slider'), { target: { value: '100' } })
     expect(gap()).toBeLessThan(wide / 5)
@@ -81,31 +79,31 @@ describe('start page', () => {
 describe('upload', () => {
   it('refuses other files without calling the server', async () => {
     const fetch = server({})
-    show(<App />)
+    render(<App />)
     upload(png('a.pdf', 'application/pdf'))
-    expect(await screen.findByRole('alert')).toHaveTextContent('not a PNG, JPG or WEBP')
+    expect(await screen.findByRole('alert')).toHaveTextContent('no es una imagen PNG, JPG o WEBP')
     expect(fetch.mock.calls.every(([url]) => !url.endsWith('/segment'))).toBe(true)
-    await userEvent.click(screen.getByRole('button', { name: 'Close message' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar mensaje' }))
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('shows progress, then the error of the server in plain words', async () => {
     let answer: (r: Response) => void = () => {}
     server({ '/api/segment': () => new Promise<Response>((r) => (answer = r)) })
-    show(<App />)
+    render(<App />)
     upload(png())
-    expect(await screen.findByRole('status')).toHaveTextContent('Looking for the object')
+    expect(await screen.findByRole('status')).toHaveTextContent('Buscando el objeto')
     await act(async () => answer(failure('corrupt_image', 422)))
-    expect(await screen.findByRole('alert')).toHaveTextContent('damaged')
+    expect(await screen.findByRole('alert')).toHaveTextContent('dañada')
     expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('opens the editor with the proposal marked as not checked', async () => {
     server({ '/api/segment': () => Response.json(raw.segmentation) })
-    show(<App />)
+    render(<App />)
     upload(png())
-    expect(await screen.findByText('Does the yellow area match the object?')).toBeVisible()
-    expect(screen.getByText(/Nobody has checked this outline yet/)).toBeVisible()
+    expect(await screen.findByText('¿Lo amarillo coincide con el objeto?')).toBeVisible()
+    expect(screen.getByText(/Es una propuesta automática/)).toBeVisible()
   })
 })
 
@@ -113,23 +111,23 @@ describe('result', () => {
   it('shows the calculated numbers', () => {
     result(circle)
     expect(screen.getByTestId('area')).toHaveTextContent(
-      `${circle.area_px2.toLocaleString('en-US')}px²`)
+      texInt(circle.area_px2))
     for (const m of circle.methods) {
       expect(document.querySelector(`[data-method=${m.id}]`)).toHaveTextContent(
-        Math.round(m.area).toLocaleString('en-US'))
+        plain(int(m.area)))
     }
-    expect(screen.getByText(/square pixels. It says nothing about/)).toBeVisible()
+    expect(screen.getByText(/está en píxeles cuadrados/)).toBeInTheDocument()
   })
 
   it('switches between the two explanations with mouse and keyboard', async () => {
     result(circle)
     const panel = screen.getByRole('tabpanel')
-    expect(within(panel).getByText('Write the integral')).toBeVisible()
-    await userEvent.click(screen.getByRole('tab', { name: 'Simple and fun' }))
-    expect(within(panel).getByText('Cover it with little squares')).toBeVisible()
+    expect(within(panel).getByText('La integral')).toBeVisible()
+    await userEvent.click(screen.getByRole('tab', { name: 'Sencilla' }))
+    expect(within(panel).getByText('Cúbrelo con cuadraditos')).toBeVisible()
     await userEvent.keyboard('{ArrowLeft}')
-    expect(screen.getByRole('tab', { name: 'Mathematical' })).toHaveFocus()
-    expect(within(panel).getByText('Write the integral')).toBeVisible()
+    expect(screen.getByRole('tab', { name: 'Matemática' })).toHaveFocus()
+    expect(within(panel).getByText('La integral')).toBeVisible()
   })
 
   it('renders every formula without KaTeX errors', async () => {
@@ -138,34 +136,45 @@ describe('result', () => {
     expect(document.querySelector('.katex-error')).toBeNull()
   })
 
-  it('draws the strips on demand and reports their sum', () => {
+  it('draws the strips on demand and reports their sum', async () => {
     result(circle)
     expect(document.querySelector('[data-layer=strips]')).toBeNull()
+    await userEvent.click(screen.getByLabelText('Franjas'))
     fireEvent.change(screen.getByRole('slider'), { target: { value: '8' } })
     expect(document.querySelectorAll('[data-layer=strips] rect')).toHaveLength(8)
     const eight = circle.strip_series.find((s) => s.n === 8)!
     expect(screen.getByRole('status')).toHaveTextContent(
-      Math.round(eight.area).toLocaleString('en-US'))
+      plain(int(eight.area)))
+  })
+
+  it('typesets the text and numbers the equations', () => {
+    result(circle)
+    const panel = screen.getByRole('tabpanel')
+    expect(panel.querySelectorAll('p .katex').length).toBeGreaterThan(10)
+    const total = circle.explanations.math.reduce((n, s) => n + s.latex.length, 0)
+    expect(within(panel).getByText(`(${total})`)).toBeInTheDocument()
+    expect(circle.explanations.math.some((s) => s.text.includes('$'))).toBe(true)
+    expect(screen.queryByText(/\$/)).toBeNull()
   })
 
   it('lists the pieces only when the region was split', () => {
     result(ring)
-    expect(screen.getByText('Pieces of the integral')).toBeVisible()
-    expect(screen.getAllByText(/^Piece \d$/)).toHaveLength(ring.integral.pieces.length)
+    expect(screen.getByText('Fórmulas de todas las piezas')).toBeVisible()
+    expect(screen.getAllByText(/^Pieza \d$/)).toHaveLength(ring.integral.pieces.length)
   })
 
   it('prefers real units when there is a scale', () => {
     const physical = { unit: 'cm' as const, area: 7.1213, integral_area: 7.12, low: 7, high: 7.24 }
     result({ ...circle, physical })
-    expect(screen.getByTestId('area')).toHaveTextContent('7.12cm²')
-    expect(screen.getByText('Estimated real area')).toBeVisible()
+    expect(screen.getByTestId('area')).toHaveTextContent('7.12')
+    expect(screen.getByText('Área real estimada')).toBeVisible()
   })
 
   it('asks for another fit and for a new selection', async () => {
     const spies = result(circle)
-    await userEvent.selectOptions(screen.getByLabelText('Curves'), '3')
+    await userEvent.selectOptions(screen.getByRole('combobox', { hidden: true }), '3')
     expect(spies.onDegree).toHaveBeenCalledWith(3)
-    await userEvent.click(screen.getByRole('button', { name: 'Adjust the selection' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ajustar selección' }))
     expect(spies.onAdjust).toHaveBeenCalled()
   })
 })

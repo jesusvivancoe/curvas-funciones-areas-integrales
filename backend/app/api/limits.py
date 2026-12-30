@@ -30,7 +30,7 @@ class BodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
-        message = f"The upload is larger than {settings.max_upload_bytes // 1024 // 1024} MB."
+        message = f"El archivo pesa más de {settings.max_upload_bytes // 1024 // 1024} MB."
         declared = dict(scope["headers"]).get(b"content-length", b"0")
         if not declared.isdigit() or int(declared) > self.max:
             return await _reply(send, 413, "file_too_large", message)
@@ -88,7 +88,7 @@ class RateLimit:
         if len(q) >= self.per_minute:
             wait = str(int(61 - (now - q[0]))).encode()
             return await _reply(send, 429, "too_many_requests",
-                                "Too many requests. Wait a moment and try again.",
+                                "Demasiadas solicitudes. Espera un momento y reintenta.",
                                 [(b"retry-after", wait)])
         q.append(now)
         await self.app(scope, receive, send)

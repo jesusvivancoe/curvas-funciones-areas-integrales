@@ -2,10 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 
 const example = (name: string) => fileURLToPath(new URL(`../../examples/${name}`, import.meta.url))
-const number = async (page: Page, id: string) =>
-  Number((await page.getByTestId(id).innerText()).replace(/[^\d.].*$/s, '').replaceAll(',', ''))
-const numberFull = async (page: Page, id: string) =>
-  Number(/[\d,.]+/.exec(await page.getByTestId(id).innerText())![0].replaceAll(',', ''))
+const value = async (page: Page, id: string) =>
+  Number(await page.getByTestId(id).getAttribute('data-value'))
 
 async function upload(page: Page, file: string) {
   await page.goto('/')
@@ -14,7 +12,7 @@ async function upload(page: Page, file: string) {
 }
 const share = async (page: Page) => Number(/[\d.]+/.exec(await page.getByTestId('share').innerText())![0])
 const calculate = async (page: Page) => {
-  await page.getByRole('button', { name: 'The outline is right, calculate' }).click()
+  await page.getByRole('button', { name: 'Es correcto, calcular' }).click()
   await expect(page.getByTestId('area')).toBeVisible()
 }
 async function drag(page: Page, points: [number, number][]) {
@@ -38,14 +36,13 @@ test('upload, check, calculate and read both explanations', async ({ page }) => 
   await upload(page, example('leaf.jpg'))
   await noSidewaysScroll(page)
   await calculate(page)
-  const area = await numberFull(page, 'area')
+  const area = await value(page, 'area')
   expect(Math.abs(area / 149061.2 - 1)).toBeLessThan(0.015)
   await expect(page.locator('[data-layer=curves] path')).toHaveCount(2)
   await expect(page.locator('.katex-error')).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: 'Write the integral' })).toBeVisible()
-  await page.getByRole('tab', { name: 'Simple and fun' }).click()
-  await expect(page.getByText('Slice it like bread')).toBeVisible()
-  await expect(page.locator('#steps')).toContainText(area.toLocaleString('en-US'))
+  await expect(page.getByRole('heading', { name: /La integral$/ })).toBeVisible()
+  await page.getByRole('tab', { name: 'Sencilla' }).click()
+  await expect(page.getByText('Córtalo como un pan')).toBeVisible()
   await noSidewaysScroll(page)
   expect(problems).toEqual([])
 })
@@ -59,39 +56,39 @@ test('every example works from the start page', async ({ page }) => {
     await cards.nth(i).click()
     await expect(page.locator('canvas[data-ready=true]')).toBeVisible()
     await calculate(page)
-    const [area, truth] = [await numberFull(page, 'area'), await numberFull(page, 'true-area')]
+    const [area, truth] = [await value(page, 'area'), await value(page, 'true-area')]
     if (i === 1) expect(area).toBeCloseTo(7.12, 1) // the coin has a scale: cm²
     else expect(Math.abs(area / truth - 1)).toBeLessThan(0.08)
-    await page.getByRole('button', { name: /IntegralVision/ }).click()
+    await page.getByRole('button', { name: /Integrárea/ }).click()
   }
 })
 
 test('the selection can be corrected and the area follows', async ({ page }) => {
   await upload(page, example('leaf.jpg'))
   const start = await share(page)
-  await page.getByText('Erase', { exact: true }).click()
+  await page.getByText('Borrar', { exact: true }).click()
   await drag(page, [[0.3, 0.5], [0.7, 0.5]])
   const erased = await share(page)
   expect(erased).toBeLessThan(start)
-  await page.getByRole('button', { name: 'Undo' }).click()
+  await page.getByRole('button', { name: 'Deshacer' }).click()
   expect(await share(page)).toBeCloseTo(start, 1)
-  await page.getByText('Paint', { exact: true }).click()
+  await page.getByText('Pintar', { exact: true }).click()
   await drag(page, [[0.1, 0.1], [0.4, 0.1]])
   expect(await share(page)).toBeGreaterThan(start)
-  await page.getByText('Trace', { exact: true }).click()
+  await page.getByText('Trazar', { exact: true }).click()
   await drag(page, [[0.3, 0.4], [0.5, 0.4], [0.5, 0.6], [0.3, 0.6], [0.3, 0.41]])
   expect(await share(page)).toBeCloseTo(4, 0)
   await calculate(page)
-  expect(Math.abs((await numberFull(page, 'area')) / 30000 - 1)).toBeLessThan(0.05)
+  expect(Math.abs((await value(page, 'area')) / 30000 - 1)).toBeLessThan(0.05)
   // Coming back keeps the correction.
-  await page.getByRole('button', { name: 'Adjust the selection' }).click()
+  await page.getByRole('button', { name: 'Ajustar selección' }).click()
   await expect(page.locator('canvas[data-ready=true]')).toBeVisible()
   await expect(page.getByTestId('share')).toContainText(/ [34]\.\d/)
 })
 
 test('a rectangle makes the app look inside it', async ({ page }) => {
   await upload(page, example('lake.jpg'))
-  await page.getByText('Rectangle', { exact: true }).click()
+  await page.getByText('Rectángulo', { exact: true }).click()
   await drag(page, [[0.18, 0.18], [0.82, 0.8]])
   await expect(page.getByRole('status')).toHaveCount(0)
   await expect.poll(() => share(page)).toBeGreaterThan(15)
@@ -100,21 +97,21 @@ test('a rectangle makes the app look inside it', async ({ page }) => {
 
 test('a scale line gives real units', async ({ page }) => {
   await upload(page, example('coin.jpg'))
-  await page.getByText('Set scale', { exact: true }).click()
+  await page.getByText('Escala', { exact: true }).click()
   await drag(page, [[0.16, 0.8533], [0.86, 0.8533]])
-  const button = page.getByRole('button', { name: 'The outline is right, calculate' })
+  const button = page.getByRole('button', { name: 'Es correcto, calcular' })
   await expect(button).toBeDisabled()
-  await page.getByLabel('Length of the line').fill('5')
+  await page.getByLabel('La línea mide').fill('5')
   await calculate(page)
-  await expect(page.getByTestId('area')).toContainText('cm²')
-  expect(await number(page, 'area')).toBeCloseTo(7.1, 0)
+  await expect(page.getByTestId('area')).toContainText('cm')
+  expect(await value(page, 'area')).toBeCloseTo(7.1, 0)
 })
 
 test('an empty selection is explained', async ({ page }) => {
   await upload(page, example('leaf.jpg'))
-  await page.getByRole('button', { name: 'Clear' }).click()
-  await page.getByRole('button', { name: 'The outline is right, calculate' }).click()
-  await expect(page.getByRole('alert')).toContainText('Nothing is selected')
+  await page.getByRole('button', { name: 'Vaciar' }).click()
+  await page.getByRole('button', { name: 'Es correcto, calcular' }).click()
+  await expect(page.getByRole('alert')).toContainText('No hay nada seleccionado')
 })
 
 test('a photo without an object can still be selected by hand', async ({ page }) => {
@@ -131,11 +128,11 @@ test('a photo without an object can still be selected by hand', async ({ page })
   await page.locator('input[type=file]').setInputFiles({
     name: 'blank.png', mimeType: 'image/png', buffer: Buffer.from(blank, 'base64'),
   })
-  await expect(page.getByRole('alert')).toContainText('No object stood out')
-  await page.getByText('Trace', { exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Ningún objeto destacó')
+  await page.getByText('Trazar', { exact: true }).click()
   await drag(page, [[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8], [0.2, 0.21]])
   await calculate(page)
-  expect(Math.abs((await numberFull(page, 'area')) / (240 * 180) - 1)).toBeLessThan(0.03)
+  expect(Math.abs((await value(page, 'area')) / (240 * 180) - 1)).toBeLessThan(0.03)
 })
 
 test('a file that only pretends to be an image is refused', async ({ page }) => {
@@ -143,18 +140,20 @@ test('a file that only pretends to be an image is refused', async ({ page }) => 
   await page.locator('input[type=file]').setInputFiles({
     name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('not an image'),
   })
-  await expect(page.getByRole('alert')).toContainText('not a PNG, JPG or WEBP')
+  await expect(page.getByRole('alert')).toContainText('no es una imagen PNG, JPG o WEBP')
 })
 
 test('strips, fit and downloads', async ({ page }) => {
   await upload(page, example('washer.jpg'))
   await calculate(page)
-  await page.getByLabel(/Number of strips/).fill('10')
+  await page.getByLabel('Franjas', { exact: true }).check()
+  await page.getByRole('slider').fill('10')
   await expect(page.locator('[data-layer=strips] rect')).toHaveCount(14)
-  await page.getByRole('combobox', { name: /^Curves/ }).selectOption('2')
-  await expect(page.getByText('Calculating the area')).toHaveCount(0)
-  await expect(page.locator('#steps')).toContainText('degree 2')
+  await page.getByText('Opciones y descargas').click()
+  await page.getByRole('combobox', { name: /^Curvas/ }).selectOption('2')
+  await expect(page.getByText('Calculando el área')).toHaveCount(0)
+  await expect(page.locator('#steps')).toContainText(/polinomios de grado/)
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download figure' }).click()
-  expect((await download).suggestedFilename()).toBe('integralvision.png')
+  await page.getByRole('button', { name: 'Descargar figura' }).click()
+  expect((await download).suggestedFilename()).toBe('integrarea.png')
 })

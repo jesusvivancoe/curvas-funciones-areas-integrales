@@ -45,7 +45,7 @@ def _parse(name: str, raw: str | None, kind: Any) -> Any:
     try:
         return TypeAdapter(kind).validate_python(json.loads(raw))
     except (ValueError, ValidationError, RecursionError) as exc:
-        raise UserError("bad_parameter", f"The parameter '{name}' is not valid.", 422) from exc
+        raise UserError("bad_parameter", f"El parámetro '{name}' no es válido.", 422) from exc
 
 
 def _read(upload: UploadFile) -> bytes:
@@ -61,7 +61,7 @@ class _Slot:
 
     def __enter__(self):
         if not _jobs.acquire(timeout=20):
-            raise UserError("busy", "The server is busy. Try again in a few seconds.", 503)
+            raise UserError("busy", "El servidor está ocupado. Reintenta en unos segundos.", 503)
 
     def __exit__(self, *_):
         _jobs.release()
@@ -70,24 +70,24 @@ class _Slot:
 ERRORS: dict[int | str, dict[str, Any]] = {
     c: {"model": ErrorResponse} for c in (400, 413, 415, 422, 429, 503)
 }
-ImageFile = Annotated[UploadFile, File(description="PNG, JPG or WEBP")]
+ImageFile = Annotated[UploadFile, File(description="PNG, JPG o WEBP")]
 RectField = Annotated[
-    str | None, Form(description="JSON [x0, y0, x1, y1], fractions of width/height, y down")
+    str | None, Form(description="JSON [x0, y0, x1, y1], fracciones de ancho y alto, y hacia abajo")
 ]
 PolygonField = Annotated[
-    str | None, Form(description="JSON [[x, y], ...], fractions of width/height, y down")
+    str | None, Form(description="JSON [[x, y], ...], fracciones de ancho y alto, y hacia abajo")
 ]
 
 
 @router.get("/health", response_model=Health, tags=["status"])
 def health() -> dict:
-    """Used by the hosting platform to know that the service is up."""
+    """Estado del servicio."""
     return {"status": "ok", "version": __version__}
 
 
 @router.get("/examples", response_model=list[Example], tags=["examples"])
 def get_examples() -> list[dict]:
-    """Demo images, with their true area when it is known from the geometry."""
+    """Imágenes de ejemplo, con su área verdadera."""
     return [{**e, "url": f"/api/examples/{e['id']}/image"} for e in examples.list_examples()]
 
 
@@ -96,7 +96,7 @@ def get_examples() -> list[dict]:
 def get_example_image(example_id: str) -> FileResponse:
     path = examples.example_path(example_id)
     if path is None or not path.is_file():
-        raise UserError("not_found", "There is no such example.", 404)
+        raise UserError("not_found", "Ese ejemplo no existe.", 404)
     return FileResponse(path, headers={"Cache-Control": "public, max-age=86400"})
 
 
@@ -104,7 +104,7 @@ def get_example_image(example_id: str) -> FileResponse:
 def post_segment(
     image: ImageFile, rect: RectField = None, polygon: PolygonField = None
 ) -> dict:
-    """Propose an outline for a person to review and correct before measuring."""
+    """Propone un contorno para que una persona lo revise antes de medir."""
     data = _read(image)
     r, p = _parse("rect", rect, RectIn), _parse("polygon", polygon, PolygonIn)
     with _Slot():
@@ -115,24 +115,24 @@ def post_segment(
 def post_analyze(
     image: ImageFile,
     mask: Annotated[
-        UploadFile | None, File(description="Reviewed selection (PNG, white = object)")
+        UploadFile | None, File(description="Selección revisada (PNG, blanco = objeto)")
     ] = None,
     rect: RectField = None,
     polygon: PolygonField = None,
-    strips: Annotated[int, Form(ge=1, le=500, description="Strips for the Riemann sum")] = 24,
+    strips: Annotated[int, Form(ge=1, le=500, description="Franjas de la suma de Riemann")] = 24,
     degree: Annotated[
-        int | None, Form(ge=0, le=10, description="Force polynomials. Empty = automatic")
+        int | None, Form(ge=0, le=10, description="Grado de los polinomios. Vacío = automático")
     ] = None,
     scale: Annotated[
         str | None,
-        Form(description='JSON {"x0","y0","x1","y1","length","unit"}; unit: mm, cm, m or in'),
+        Form(description='JSON {"x0","y0","x1","y1","length","unit"}; unit: mm, cm, m o in'),
     ] = None,
-    figure: Annotated[bool, Form(description="Include a PNG figure")] = False,
+    figure: Annotated[bool, Form(description="Incluir una figura PNG")] = False,
 ) -> dict:
-    """Measure the area and build the integral.
+    """Mide el área y construye la integral.
 
-    Without `mask` the outline is automatic and the result is marked as not verified.
-    Physical units are returned only when `scale` is given.
+    Sin `mask` el contorno es automático y el resultado se marca como no verificado.
+    Las unidades reales solo se devuelven si se indica `scale`.
     """
     data = _read(image)
     mask_data = _read(mask) if mask is not None else None

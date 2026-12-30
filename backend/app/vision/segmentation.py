@@ -85,7 +85,7 @@ def _grabcut(rgb: np.ndarray, rect: tuple[int, int, int, int]) -> np.ndarray:
     x0, y0 = max(1, x0), max(1, y0)
     x1, y1 = min(sw - 1, x1), min(sh - 1, y1)
     if x1 - x0 < 4 or y1 - y0 < 4:
-        raise UserError("selection_too_small", "The rectangle is too small.", 422)
+        raise UserError("selection_too_small", "El rectángulo es demasiado pequeño.", 422)
     gc = np.full((sh, sw), cv2.GC_BGD, np.uint8)
     gc[y0:y1, x0:x1] = cv2.GC_PR_FGD
     cv2.setRNGSeed(7)  # same image, same answer
@@ -174,7 +174,7 @@ def segment(
     if labels.max() == 0:
         raise UserError(
             "nothing_found",
-            "No object was found. Draw a rectangle around it or paint it by hand.",
+            "No se encontró ningún objeto. Dibuja un rectángulo o píntalo a mano.",
             422,
         )
     chosen = labels == 1

@@ -1,74 +1,72 @@
-# IntegralVision
+# Integrárea
 
-**See the world through integrals.** Upload a photo, select an object, and get its area together with the integral behind it, explained with your own numbers.
+**Mira el mundo a través de integrales.** Sube una foto, selecciona un objeto y obtén su área junto con la integral que la explica, escrita con tus propios números. Es una herramienta educativa, gratuita y de código abierto.
 
-[Español](README.es.md) · [Architecture](docs/architecture.md) · [Mathematics](docs/mathematics.md) · [Deployment](docs/deployment.md) · [Contributing](CONTRIBUTING.md)
+[Arquitectura](docs/arquitectura.md) · [Matemáticas](docs/matematicas.md) · [Despliegue](docs/despliegue.md) · [Contribuir](CONTRIBUTING.md)
 
-![Result for a leaf: area, integral, graph and explanation](docs/images/result.png)
+![Resultado de una hoja: área, integral y gráfica](docs/images/resultado.png)
 
-## What it does
+## Cómo funciona
 
-1. **Outline.** Classical computer vision (OpenCV) proposes a selection. No paid API and no model download.
-2. **Check.** You review it and correct it: pick regions, draw a rectangle, trace, paint or erase. An automatic outline is never presented as correct.
-3. **Integrate.** The edges are fitted with functions and integrated symbolically. Shapes with holes, corners or several parts are split into pieces.
-4. **Understand.** An interactive graph, five independent methods side by side, and two explanations: mathematical, and simple and fun.
+1. **Contorno.** OpenCV propone una selección, sin API de pago ni modelos que descargar.
+2. **Revisión.** Tú la corriges: eliges regiones, encuadras, trazas, pintas o borras. Un contorno automático nunca se presenta como correcto.
+3. **Integral.** Los bordes se ajustan con funciones y se integran de forma simbólica. Las formas con huecos o esquinas se dividen en piezas.
+4. **Explicación.** Una versión matemática, compuesta como un artículo de LaTeX con ecuaciones numeradas, y otra sencilla para quien empieza.
 
-The area is in square pixels unless you mark something of known length in the photo. With that reference you get mm², cm², m² or in², with an error range.
+El área está en píxeles cuadrados salvo que marques en la foto algo de longitud conocida. Con esa referencia se obtiene en mm², cm², m² o in², con un rango de error.
 
-The interface is in English and Spanish, works on phones, and has light and dark themes.
-
-| Start | Check the selection | A shape with a hole, dark theme |
+| Inicio | Selección | Explicación |
 |---|---|---|
-| ![Start page](docs/images/home.png) | ![Selection editor](docs/images/editor.png) | ![Washer in dark theme](docs/images/dark.png) |
+| ![Inicio](docs/images/inicio.png) | ![Selección](docs/images/seleccion.png) | ![Explicación con ecuaciones numeradas](docs/images/explicacion.png) |
 
-## Run it locally
+## Ejecutarlo en tu computadora
 
-### With Docker
+### Con Docker
 
 ```bash
 docker compose up --build
 ```
 
-Open <http://localhost:8000>. The API documentation is at <http://localhost:8000/api/docs>.
+Abre <http://localhost:8000>. La documentación de la API está en <http://localhost:8000/api/docs>.
 
-### Without Docker
+### Sin Docker
 
-You need Python 3.12 or later and Node 22.12 or later.
+Necesitas Python 3.12 o posterior y Node 22.12 o posterior.
 
 ```bash
-# Terminal 1: API on port 8000
+# Terminal 1: API en el puerto 8000
 cd backend
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt -c requirements.lock
 uvicorn app.main:app --reload
 
-# Terminal 2: web app on port 5173
+# Terminal 2: web en el puerto 5173
 cd frontend
 npm ci
 npm run dev
 ```
 
-Open <http://localhost:5173>. All settings are optional and listed in [.env.example](.env.example).
+Abre <http://localhost:5173>. Todos los ajustes son opcionales y están en [.env.example](.env.example).
 
-## Tests
+## Pruebas
 
 ```bash
 cd backend && ruff check . && pytest
 cd frontend && npm run typecheck && npm run lint && npm test && npm run build
-cd frontend && npx playwright install chromium && npm run e2e   # with the backend environment active
+cd frontend && npx playwright install chromium && npm run e2e   # con el entorno del backend activo
 ```
 
-The mathematics is tested against shapes whose area comes from geometry: circles, rectangles, triangles, ellipses, rings, L and U shapes, and flower curves r = R + k·sin(nθ). The browser tests run the real interface against the real API.
+Las matemáticas se comparan con figuras cuya área se conoce por geometría: círculos, rectángulos, triángulos, elipses, anillos, formas en L y en U, y curvas r = R + k·sen(nθ). Las pruebas de navegador usan la interfaz y la API reales.
 
 ## API
 
-| Endpoint | Purpose |
+| Ruta | Función |
 |---|---|
-| `POST /api/analyze` | Image, plus optional mask, scale and options. Returns areas, equations, graph data, explanations and warnings |
-| `POST /api/segment` | Proposes a selection to review |
-| `GET /api/examples` | Demo images with their true area |
-| `GET /api/health` | Status |
+| `POST /api/analyze` | Recibe la imagen y, si se quiere, la máscara, la escala y opciones. Devuelve áreas, ecuaciones, datos de la gráfica, explicaciones y advertencias |
+| `POST /api/segment` | Propone una selección para revisar |
+| `GET /api/examples` | Ejemplos con su área verdadera |
+| `GET /api/health` | Estado |
 
 ```bash
 curl -F image=@examples/coin.jpg \
@@ -76,17 +74,15 @@ curl -F image=@examples/coin.jpg \
      http://localhost:8000/api/analyze
 ```
 
-## Limits you should know
+## Límites
 
-- **The selection decides the accuracy.** Every method measures the same selection, so their agreement checks the arithmetic and not the outline. Shadows, reflections and busy backgrounds need manual correction.
-- **Real units assume a flat scene** photographed from straight above, with the reference on the same plane as the object. Perspective and lens distortion are not corrected.
-- **The curves are approximations**, and the app reports how far they are from the measured edge.
-- **It measures the visible outline**, not the surface of a three-dimensional object.
+- **La selección decide la precisión.** Todos los métodos miden la misma selección, así que su coincidencia comprueba la aritmética, no el contorno. Las sombras, los reflejos y los fondos complejos necesitan corrección manual.
+- **Las unidades reales suponen una escena plana**, fotografiada de frente y con la referencia en el mismo plano que el objeto. No se corrigen la perspectiva ni la distorsión de la lente.
+- **Las curvas son aproximaciones**, y la aplicación informa de cuánto se alejan del borde medido.
+- **Se mide el contorno visible**, no la superficie de un objeto tridimensional.
 
-## Privacy
+## Privacidad y licencia
 
-Photos are processed in memory and discarded when the answer is sent. Nothing is stored and image contents are never logged. See [the security notes](docs/architecture.md#security-and-privacy).
+Las fotos se procesan en memoria y se descartan al responder. Nada se guarda. Más detalles en [seguridad](docs/arquitectura.md#seguridad-y-privacidad).
 
-## License
-
-[MIT](LICENSE). The example pictures are generated by `backend/scripts/generate_examples.py` and have the same license.
+Licencia [MIT](LICENSE). Las imágenes de ejemplo las genera `backend/scripts/generate_examples.py` y tienen la misma licencia.

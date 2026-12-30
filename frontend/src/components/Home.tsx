@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { API_URL, getExamples } from '../lib/api'
-import { useI18n } from '../lib/i18n'
+import { REPO, t } from '../lib/texts'
 import type { Example } from '../lib/types'
 import { HeroPlane } from './HeroPlane'
 
-const REPO = 'https://github.com/jesusvivancoe/integralvision'
-
 export function Home({ onPick, onExample }: { onPick: () => void; onExample: (e: Example) => void }) {
-  const { t, lang } = useI18n()
-  const [examples, setExamples] = useState<Example[] | null>(null)
+  const [examples, setExamples] = useState<Example[]>([])
   const [failed, setFailed] = useState(false)
 
   const load = useCallback(() => {
@@ -22,87 +19,56 @@ export function Home({ onPick, onExample }: { onPick: () => void; onExample: (e:
   useEffect(load, [load])
 
   return (
-    <main>
-      <section className="graph-paper border-b border-line">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-14 lg:py-20">
-          <div className="min-w-0">
-            <h1 className="text-5xl tracking-[-0.02em] sm:text-6xl xl:text-7xl">{t('title')}</h1>
-            <p className="mt-6 max-w-[34ch] text-xl text-muted">{t('subtitle')}</p>
-            <button className="btn-main mt-8 min-h-13 px-6 text-lg" onClick={onPick}>
-              {t('cta')}
-            </button>
-            <p className="mt-3 max-w-[44ch] text-sm text-muted">{t('dropHint')}</p>
-          </div>
-          <HeroPlane />
-        </div>
-      </section>
+    <main className="mx-auto max-w-3xl px-5 pt-8 sm:pt-14">
+      <div className="text-center">
+        <h1 className="mx-auto max-w-[16ch] text-4xl sm:text-6xl">{t('title')}</h1>
+        <p className="mx-auto mt-5 max-w-[44ch] font-serif text-lg text-muted sm:text-xl">
+          {t('subtitle')}
+        </p>
+        <button className="btn-main mt-7 min-h-13 px-7 text-lg" onClick={onPick}>
+          {t('cta')}
+        </button>
+      </div>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6" aria-labelledby="examples">
-        <h2 id="examples" className="text-3xl">
-          {t('examplesTitle')}
+      <section className="mt-14" aria-labelledby="examples">
+        <h2 id="examples" className="text-center text-xl">
+          {t('examples')}
         </h2>
-        <p className="mt-2 max-w-[65ch] text-muted">{t('examplesText')}</p>
         {failed && (
-          <p className="mt-6 flex flex-wrap items-center gap-4">
-            {t('examplesError')}
-            <button className="btn-quiet" onClick={load}>
+          <p className="mt-4 text-center">
+            {t('examplesError')}{' '}
+            <button className="btn-text underline" onClick={load}>
               {t('retry')}
             </button>
           </p>
         )}
-        <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-5">
-          {(examples ?? (failed ? [] : Array.from({ length: 5 }, () => null))).map((e, i) =>
-            e ? (
-              <li key={e.id}>
-                <button className="group w-full text-left" onClick={() => onExample(e)}>
-                  <img
-                    src={API_URL + e.url}
-                    alt=""
-                    width={e.width}
-                    height={e.height}
-                    className="w-full border border-line group-hover:border-accent"
-                  />
-                  <span className="mt-2 block font-semibold group-hover:underline">
-                    {e.title[lang]}
-                  </span>
-                  <span className="block text-sm text-muted">{e.note[lang]}</span>
-                </button>
-              </li>
-            ) : (
-              <li key={i} className="aspect-4/3 animate-pulse bg-grid" aria-hidden />
-            ),
-          )}
+        <ul className="mt-4 flex min-h-28 flex-wrap justify-center gap-x-3 gap-y-4">
+          {examples.map((e) => (
+            <li key={e.id} className="w-[30%] sm:w-[18%]">
+              <button className="group w-full" onClick={() => onExample(e)} title={e.note}>
+                <img
+                  src={API_URL + e.url}
+                  alt=""
+                  width={e.width}
+                  height={e.height}
+                  className="w-full rounded-sm transition-opacity group-hover:opacity-80"
+                />
+                <span className="mt-1.5 block font-serif group-hover:underline">{e.title}</span>
+              </button>
+            </li>
+          ))}
         </ul>
       </section>
 
-      <section className="border-t border-line bg-surface" aria-labelledby="how">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-          <h2 id="how" className="text-3xl">
-            {t('howTitle')}
-          </h2>
-          <ol className="mt-6 grid gap-8 md:grid-cols-3">
-            {([1, 2, 3] as const).map((i) => (
-              <li key={i}>
-                <h3 className="text-xl">
-                  {i}. {t(`how${i}`)}
-                </h3>
-                <p className="mt-1 max-w-[42ch] text-muted">{t(`how${i}Text`)}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <section className="mt-14">
+        <HeroPlane />
       </section>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-8 gap-y-2 px-4 py-8 text-sm sm:px-6">
-          <p className="grow text-muted">{t('privacy')}</p>
-          <a className="underline underline-offset-4" href={REPO}>
-            {t('source')}
-          </a>
-          <a className="underline underline-offset-4" href={`${API_URL}/api/docs`}>
-            {t('apiDocs')}
-          </a>
-        </div>
+      <footer className="mt-14 flex flex-wrap justify-center gap-x-6 gap-y-1 py-8 text-sm text-muted">
+        <span>{t('privacy')}</span>
+        <a className="underline underline-offset-4" href={REPO}>
+          {t('source')}
+        </a>
       </footer>
     </main>
   )

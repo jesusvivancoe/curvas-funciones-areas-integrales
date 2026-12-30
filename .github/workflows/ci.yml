@@ -86,7 +86,7 @@ jobs:
       - name: Check the running container
         run: |
           curl --fail --silent --retry 20 --retry-delay 2 --retry-all-errors localhost:8000/api/health
-          curl --fail --silent localhost:8000/ | grep -q IntegralVision
+          curl --fail --silent localhost:8000/ | grep -q Integrárea
           curl --fail --silent -F image=@examples/leaf.jpg -F figure=true localhost:8000/api/analyze \
             | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['area_px2']); assert abs(d['area_px2']/149061.2-1)<.015 and d['figure']"
       - run: docker compose logs

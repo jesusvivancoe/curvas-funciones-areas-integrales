@@ -1,14 +1,14 @@
 import { useMemo, useState, type PointerEvent } from 'react'
-import { int, ticks } from '../lib/format'
-import { useI18n, type Key } from '../lib/i18n'
+import { int, percent, ticks } from '../lib/format'
 import { height, makeStrips, stripArea } from '../lib/strips'
+import { t, type Key } from '../lib/texts'
 import type { Analysis } from '../lib/types'
 import { useWidth } from '../lib/useWidth'
+import { Tex } from './Tex'
 
-type Layer = 'photo' | 'outline' | 'strips' | 'curves'
+type Layer = 'photo' | 'strips' | 'curves'
 const LAYERS: [Layer, Key][] = [
   ['photo', 'layerPhoto'],
-  ['outline', 'layerOutline'],
   ['strips', 'layerStrips'],
   ['curves', 'layerCurves'],
 ]
@@ -16,11 +16,10 @@ const M = { left: 52, right: 14, top: 14, bottom: 40 }
 
 /** The measured region on a coordinate plane. Everything drawn comes from the analysis. */
 export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) {
-  const { t } = useI18n()
   const [ref, width] = useWidth<HTMLDivElement>(720)
   const [n, setN] = useState(24)
   const [on, setOn] = useState<Record<Layer, boolean>>({
-    photo: true, outline: true, strips: false, curves: true,
+    photo: true, strips: false, curves: true,
   })
   const [hover, setHover] = useState<number | null>(null)
 
@@ -74,24 +73,8 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
   const count = Math.max(3, plotW / 85)
 
   return (
-    <section aria-labelledby="graph" className="min-w-0">
-      <h2 id="graph" className="text-2xl">
-        {t('graphTitle')}
-      </h2>
-      <div className="mt-3 flex flex-wrap gap-x-5">
-        {LAYERS.map(([id, label]) => (
-          <label key={id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4"
-              checked={on[id]}
-              onChange={() => setOn({ ...on, [id]: !on[id] })}
-            />
-            {t(label)}
-          </label>
-        ))}
-      </div>
-      <div ref={ref} className="panel overflow-hidden">
+    <figure className="min-w-0">
+      <div ref={ref} className="overflow-hidden">
         <svg
           width={width}
           height={plotH + M.top + M.bottom}
@@ -107,7 +90,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
               <rect x={left} y={M.top} width={plotW} height={plotH} />
             </clipPath>
           </defs>
-          <g fontSize={12} fill="var(--muted)" stroke="var(--grid)">
+          <g fontSize={14} fontFamily="var(--font-serif)" fill="var(--muted)" stroke="var(--grid)">
             {ticks(view.x0, view.x1, count).map((v) => (
               <g key={v}>
                 <line x1={X(v)} x2={X(v)} y1={M.top} y2={M.top + plotH} />
@@ -126,7 +109,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
                 </text>
               </g>
             ))}
-            <g stroke="none" fontFamily="var(--font-display)" fontStyle="italic" fontSize={15}>
+            <g stroke="none" fontFamily="var(--font-serif)" fontStyle="italic" fontSize={15}>
               <text x={left + plotW} y={M.top + plotH + 30} textAnchor="end">
                 x (px)
               </text>
@@ -148,7 +131,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
               />
             )}
             {on.strips ? (
-              <g fill="var(--region)" fillOpacity={0.55} stroke="var(--surface)" data-layer="strips">
+              <g fill="var(--region)" fillOpacity={0.55} stroke="var(--ground)" data-layer="strips">
                 {strips.flatMap((s, i) =>
                   s.runs.map(([lo, hi]) => (
                     <rect
@@ -165,9 +148,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
             ) : (
               <path d={outline} fill="var(--region)" fillOpacity={0.45} fillRule="evenodd" />
             )}
-            {on.outline && (
-              <path d={outline} fill="none" stroke="var(--ink)" strokeWidth={1.25} data-layer="outline" />
-            )}
+            <path d={outline} fill="none" stroke="var(--ink)" strokeWidth={1.25} data-layer="outline" />
             {on.curves && (
               <g data-layer="curves" fill="none" strokeWidth={2.5} strokeLinejoin="round">
                 {limits.map((v) =>
@@ -196,48 +177,61 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
           </g>
         </svg>
       </div>
-      <div className="mt-2 flex min-h-6 flex-wrap gap-x-5 gap-y-1 text-sm">
-        <LegendItem color="var(--upper)" label={t(alongX ? 'legendUpper' : 'legendRight')} />
-        <LegendItem color="var(--lower)" label={t(alongX ? 'legendLower' : 'legendLeft')} />
-        <LegendItem color="var(--ink)" label={t('legendLimits')} dashed />
-        {hover !== null && runs && (
-          <span className="md:ml-auto" data-testid="readout">
-            x = {Math.round(hover)}, {t('slice')} = {int(height(runs))} px
+      <figcaption className="flex min-h-8 flex-wrap items-center justify-center gap-x-6 font-serif">
+        {hover !== null && runs ? (
+          <span data-testid="readout">
+            <Tex>{`x = ${Math.round(hover)}`}</Tex>, {t('slice')} {int(height(runs))} px
           </span>
+        ) : (
+          <>
+            <LegendItem color="var(--upper)" label={alongX ? 'f(x)' : 'r(y)'} />
+            <LegendItem color="var(--lower)" label={alongX ? 'g(x)' : 'l(y)'} />
+          </>
         )}
+      </figcaption>
+      <div className="flex flex-wrap items-center justify-center gap-x-6 font-serif">
+        {LAYERS.map(([id, label]) => (
+          <label key={id} className="flex min-h-11 cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={on[id]}
+              onChange={() => setOn({ ...on, [id]: !on[id] })}
+            />
+            {t(label)}
+          </label>
+        ))}
       </div>
-      <div className="mt-3 grid items-center gap-x-6 sm:grid-cols-[auto_1fr_auto]">
-        <label htmlFor="strips" className="text-sm font-semibold">
-          {t('strips')}: <span className="inline-block w-8 tabular-nums">{strips.length}</span>
-        </label>
-        <input
-          id="strips"
-          type="range"
-          min={2}
-          max={Math.min(200, a.slices.runs.length)}
-          value={n}
-          className="h-11 w-full"
-          onChange={(e) => {
-            setN(Number(e.target.value))
-            if (!on.strips) setOn({ ...on, strips: true })
-          }}
-        />
-        <output htmlFor="strips" className="text-sm">
-          {t('stripsSum')}: <strong>{int(sum)} px²</strong> (
-          {((100 * (sum - a.area_px2)) / a.area_px2).toFixed(2)} %)
-        </output>
-      </div>
-    </section>
+      {on.strips && (
+        <div className="mx-auto grid max-w-xl items-center gap-x-5 font-serif sm:grid-cols-[auto_1fr_auto]">
+          <label htmlFor="strips">
+            {t('strips')}: <span className="inline-block w-8">{strips.length}</span>
+          </label>
+          <input
+            id="strips"
+            type="range"
+            min={2}
+            max={Math.min(200, a.slices.runs.length)}
+            value={n}
+            className="h-11 w-full"
+            onChange={(e) => setN(Number(e.target.value))}
+          />
+          <output htmlFor="strips">
+            {t('sum')}: {int(sum)} px² ({percent((100 * (sum - a.area_px2)) / a.area_px2)})
+          </output>
+        </div>
+      )}
+    </figure>
   )
 }
 
-function LegendItem({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
+function LegendItem({ color, label }: { color: string; label: string }) {
   return (
     <span className="flex items-center gap-2">
       <svg width="22" height="6" aria-hidden>
-        <line x1="0" x2="22" y1="3" y2="3" stroke={color} strokeWidth={dashed ? 1.5 : 3} strokeDasharray={dashed ? '5 4' : undefined} />
+        <line x1="0" x2="22" y1="3" y2="3" stroke={color} strokeWidth={3} />
       </svg>
-      {label}
+      <Tex>{label}</Tex>
     </span>
   )
 }

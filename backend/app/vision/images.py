@@ -35,11 +35,11 @@ class LoadedImage:
 
 def _open(data: bytes) -> Image.Image:
     if not data:
-        raise UserError("empty_file", "The file is empty.", 400)
+        raise UserError("empty_file", "El archivo está vacío.", 400)
     if len(data) > settings.max_upload_bytes:
         raise UserError(
             "file_too_large",
-            f"The file is larger than {settings.max_upload_bytes // 1024 // 1024} MB.",
+            f"El archivo pesa más de {settings.max_upload_bytes // 1024 // 1024} MB.",
             413,
         )
     try:
@@ -49,10 +49,10 @@ def _open(data: bytes) -> Image.Image:
             warnings.simplefilter("ignore", Image.DecompressionBombWarning)
             img = Image.open(io.BytesIO(data), formats=ALLOWED_FORMATS)
     except Image.DecompressionBombError as exc:
-        raise UserError("image_too_large", "The image has too many pixels.", 413) from exc
+        raise UserError("image_too_large", "La imagen tiene demasiados píxeles.", 413) from exc
     except Exception as exc:
         raise UserError(
-            "unsupported_format", "This file is not a readable PNG, JPG or WEBP image.", 415
+            "unsupported_format", "El archivo no es una imagen PNG, JPG o WEBP legible.", 415
         ) from exc
 
     # Only the header has been read so far, so this check runs before decoding.
@@ -61,13 +61,13 @@ def _open(data: bytes) -> Image.Image:
     if img.width * img.height > limit:
         raise UserError(
             "image_too_large",
-            f"The image is {img.width} x {img.height}. "
-            f"The limit is {limit // 1_000_000} megapixels.",
+            f"La imagen mide {img.width} x {img.height}. "
+            f"El límite es de {limit // 1_000_000} megapíxeles.",
             413,
         )
     if min(img.width, img.height) < MIN_SIDE:
         raise UserError(
-            "image_too_small", f"Each side must be at least {MIN_SIDE} pixels.", 422
+            "image_too_small", f"Cada lado debe tener al menos {MIN_SIDE} píxeles.", 422
         )
     return img
 
@@ -90,7 +90,7 @@ def load_image(data: bytes) -> LoadedImage:
         img = ImageOps.exif_transpose(img)  # match what browsers display
     except Exception as exc:
         raise UserError(
-            "corrupt_image", "The image is damaged and could not be read.", 422
+            "corrupt_image", "La imagen está dañada y no se pudo leer.", 422
         ) from exc
 
     longest = max(width, height)
@@ -119,12 +119,12 @@ def load_mask(data: bytes, shape: tuple[int, int]) -> np.ndarray:
     try:
         arr = np.asarray(img.convert("L"))
     except Exception as exc:
-        raise UserError("corrupt_mask", "The selection could not be read.", 422) from exc
+        raise UserError("corrupt_mask", "No se pudo leer la selección.", 422) from exc
     h, w = shape
     if arr.shape != (h, w):
         if abs(arr.shape[1] / arr.shape[0] - w / h) > 0.02 * (w / h):
             raise UserError(
-                "mask_mismatch", "The selection does not match the image proportions.", 422
+                "mask_mismatch", "La selección no tiene las proporciones de la imagen.", 422
             )
         arr = cv2.resize(arr, (w, h), interpolation=cv2.INTER_AREA)
     return arr >= 128
