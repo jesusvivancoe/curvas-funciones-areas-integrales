@@ -1,61 +1,35 @@
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { int, percent, sig, texInt } from '../lib/format'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { QUIZZES, type Game } from '../lib/game'
-import { makePixels } from '../lib/pixels'
-import { makeStrips, stripArea } from '../lib/strips'
+import { precision, TECHNIQUES } from '../lib/techniques'
 import { t } from '../lib/texts'
 import type { Analysis } from '../lib/types'
-import { PixelIcon, type PixelName } from './PixelIcon'
-import { RegionPlane, type PlaneView } from './RegionPlane'
-import { Tex } from './Tex'
+import { Board } from './Board'
+import { PixelIcon } from './PixelIcon'
 
-export const LEVELS: { icon: PixelName; name: string; era: string; idea: string }[] = [
-  { icon: 'classic', name: 'Geometría clásica', era: 'Antigüedad', idea: 'Una fórmula para cada figura conocida.' },
-  { icon: 'analytic', name: 'Geometría analítica', era: 'Siglo XVII', idea: 'Las figuras se vuelven coordenadas y ecuaciones.' },
-  { icon: 'calculus', name: 'Cálculo integral', era: 'Siglos XVII a XIX', idea: 'Límites e integrales para bordes curvos.' },
-  { icon: 'computing', name: 'Computación', era: 'Siglo XX a hoy', idea: 'Casi cualquier región, píxel a píxel.' },
-]
-const SHAPES = { rectangle: 'un rectángulo', circle: 'un círculo', ellipse: 'una elipse', triangle: 'un triángulo' }
+const SHAPES = {
+  rectangle: 'un rectángulo',
+  circle: 'un círculo',
+  ellipse: 'una elipse',
+  triangle: 'un triángulo',
+}
 
-const precision = (area: number, reference: number) =>
-  Math.max(0, 100 - (100 * Math.abs(area - reference)) / reference)
-
-export function Levels({ a, imageUrl, game, onQuiz }: {
+export function Levels({
+  a,
+  imageUrl,
+  game,
+  onQuiz,
+  children,
+}: {
   a: Analysis
   imageUrl: string
   game: Game
   onQuiz: (level: number, points: number) => void
+  /** The final answer, shown beside the picture with every technique. */
+  children: ReactNode
 }) {
   const [level, setLevel] = useState(0)
-  const [strips, setStrips] = useState(8)
-  const [curves, setCurves] = useState(false)
-  const [grid, setGrid] = useState(12)
   const { classic, analytic } = a.journey
-  const p = a.physical
-  const factor = p ? p.area / a.area_px2 : 1
-  const unit = p ? p.unit : 'px'
-  const show = (px: number) => (p ? sig(px * factor) : texInt(px))
-
-  const stripSum = useMemo(() => stripArea(makeStrips(a.slices, strips)), [a, strips])
-  const pixels = useMemo(() => makePixels(a.slices, grid, ...a.region.y), [a, grid])
-  const maxGrid = Math.min(120, a.slices.runs.length)
-
-  const areas = [classic.area, analytic.area, curves ? a.integral.area : stripSum, pixels.area]
   const best = [classic.area, analytic.area, a.integral.area, a.area_px2]
-  const views: PlaneView[] = [
-    { kind: 'classic' },
-    { kind: 'analytic' },
-    curves ? { kind: 'curves' } : { kind: 'strips', n: strips },
-    { kind: 'pixels', n: grid },
-  ]
-  const formulas = [
-    `${classic.latex} \\approx ${texInt(classic.area)}\\ \\text{px}^2`,
-    `A = \\frac12\\left|\\sum_{i=1}^{${analytic.vertices}} (x_i\\,y_{i+1} - x_{i+1}\\,y_i)\\right| \\approx ${texInt(analytic.area)}\\ \\text{px}^2`,
-    curves
-      ? a.latex.with_result
-      : `\\sum_{i=1}^{${strips}} h(x_i)\\,\\Delta x = ${texInt(stripSum)} \\quad\\xrightarrow{\\ n\\to\\infty\\ }\\quad \\int_a^b h(x)\\,dx`,
-    `A \\approx ${texInt(pixels.cells.length)}\\ \\text{cuadros} \\cdot (${pixels.size.toFixed(1)})^2 = ${texInt(pixels.area)}\\ \\text{px}^2`,
-  ]
   const fits = classic.overlap_percent > 97
   const texts: ReactNode[] = [
     <>
@@ -78,8 +52,7 @@ export function Levels({ a, imageUrl, game, onQuiz }: {
       es: funciona con curvas, huecos y <b>bordes irregulares</b>.
     </>,
   ]
-  const now = LEVELS[level]!
-  const score = precision(areas[level]!, a.area_px2)
+  const now = TECHNIQUES[level]!
 
   const onKey = (e: KeyboardEvent) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -91,11 +64,16 @@ export function Levels({ a, imageUrl, game, onQuiz }: {
 
   return (
     <section aria-labelledby="levels">
-      <h2 id="levels" className="text-center text-3xl sm:text-4xl">
+      <h1 id="levels" className="text-center text-3xl sm:text-4xl">
         {t('levelsTitle')}
-      </h2>
-      <div role="tablist" aria-labelledby="levels" className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-3" onKeyDown={onKey}>
-        {LEVELS.map((l, i) => (
+      </h1>
+      <div
+        role="tablist"
+        aria-labelledby="levels"
+        className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-3"
+        onKeyDown={onKey}
+      >
+        {TECHNIQUES.map((l, i) => (
           <button
             key={l.name}
             id={`level-${i}`}
@@ -104,75 +82,51 @@ export function Levels({ a, imageUrl, game, onQuiz }: {
             aria-controls="level"
             tabIndex={level === i ? 0 : -1}
             onClick={() => setLevel(i)}
-            className="tile flex flex-col items-center gap-1.5 px-1 py-3 text-center aria-selected:border-region aria-selected:bg-region aria-selected:text-on-region"
+            className="tile flex flex-col items-center gap-1.5 px-1 py-3 text-center lg:flex-row lg:justify-center lg:gap-3 lg:py-2 aria-selected:border-region aria-selected:bg-region aria-selected:text-on-region"
           >
             <PixelIcon name={l.icon} className="size-8 sm:size-10" />
             <span className="text-xs leading-tight font-semibold sm:text-base">{l.name}</span>
             <span className="font-pixel text-xl leading-none sm:text-3xl">
-              {i < 3 ? `${precision(best[i]!, a.area_px2).toFixed(i < 2 ? 0 : 1)}%` : t('reference')}
+              {i < 3
+                ? `${precision(best[i]!, a.area_px2).toFixed(i < 2 ? 0 : 1)}%`
+                : t('reference')}
             </span>
           </button>
         ))}
       </div>
 
-      <div id="level" role="tabpanel" aria-labelledby={`level-${level}`} className="tile mt-3 p-4 sm:p-6">
+      <div
+        id="level"
+        role="tabpanel"
+        aria-labelledby={`level-${level}`}
+        className="tile mt-3 p-4 sm:p-6"
+      >
         <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-          <h3 className="text-2xl sm:text-3xl">
+          <h2 className="text-2xl sm:text-3xl">
             Nivel {level + 1}: {now.name}
-          </h3>
+          </h2>
           <span className="text-muted">{now.era}</span>
         </div>
         <p className="mt-2 text-lg">{texts[level]}</p>
 
         <div className="mt-4">
-          <RegionPlane a={a} imageUrl={imageUrl} view={views[level]!} />
+          <Board a={a} imageUrl={imageUrl} level={level}>
+            {children}
+          </Board>
         </div>
+        <p className="mt-3 text-sm text-muted">{t('precisionNote')}</p>
 
-        {level === 2 && (
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            {!curves && (
-              <Dial label={t('strips')} value={strips} min={2} max={Math.min(200, a.slices.runs.length)} onChange={setStrips} />
-            )}
-            <button className="btn-quiet" aria-pressed={curves} onClick={() => setCurves(!curves)}>
-              {t(curves ? 'backToStrips' : 'toLimit')}
-            </button>
-          </div>
-        )}
-        {level === 3 && (
-          <div className="mt-3 flex justify-center">
-            <Dial label={t('squares')} value={grid} min={4} max={maxGrid} onChange={setGrid} />
-          </div>
-        )}
-
-        <div className="mt-2 text-center">
-          <Tex block>{formulas[level]!}</Tex>
-        </div>
-        <div className="mt-3 grid items-center gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
-          <p className="text-center text-3xl sm:text-4xl" data-testid="level-area">
-            <Tex>{`${show(areas[level]!)}\\ \\text{${unit}}^2`}</Tex>
-          </p>
-          <div>
-            <div className="flex justify-between font-semibold">
-              <span>{t('precision')}</span>
-              <span>
-                {score.toFixed(1)}% <span className="text-muted">({percent((100 * (areas[level]! - a.area_px2)) / a.area_px2)})</span>
-              </span>
-            </div>
-            <div className="mt-1 h-5 border-2 border-line p-0.5" role="meter" aria-label={t('precision')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(score)}>
-              <div className="bar h-full" style={{ width: `${score}%` }} />
-            </div>
-          </div>
-        </div>
-        <p className="mt-2 text-sm text-muted">
-          {t('precisionNote')} ({int(a.area_px2)} px²).
-        </p>
-
-        <Challenge key={level} level={level} done={game.quiz[level]} onDone={(points) => onQuiz(level, points)} />
+        <Challenge
+          key={level}
+          level={level}
+          done={game.quiz[level]}
+          onDone={(points) => onQuiz(level, points)}
+        />
 
         {level < 3 && (
           <div className="mt-5 text-center">
             <button className="btn-main text-lg" onClick={() => setLevel(level + 1)}>
-              {t('nextLevel')}: {LEVELS[level + 1]!.name}
+              {t('nextLevel')}: {TECHNIQUES[level + 1]!.name}
             </button>
           </div>
         )}
@@ -181,19 +135,15 @@ export function Levels({ a, imageUrl, game, onQuiz }: {
   )
 }
 
-function Dial({ label, value, min, max, onChange }: {
-  label: string; value: number; min: number; max: number; onChange: (n: number) => void
+function Challenge({
+  level,
+  done,
+  onDone,
+}: {
+  level: number
+  done: number | undefined
+  onDone: (points: number) => void
 }) {
-  return (
-    <label className="flex w-full max-w-md items-center gap-3">
-      <span className="shrink-0 font-semibold">{label}</span>
-      <input type="range" className="h-11 w-full" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} />
-      <span className="w-14 shrink-0 text-right font-pixel text-4xl leading-none">{value}</span>
-    </label>
-  )
-}
-
-function Challenge({ level, done, onDone }: { level: number; done: number | undefined; onDone: (points: number) => void }) {
   const quiz = QUIZZES[level]!
   const [wrong, setWrong] = useState<number[]>([])
   const solved = done !== undefined
@@ -212,9 +162,15 @@ function Challenge({ level, done, onDone }: { level: number; done: number | unde
             <button
               key={option}
               disabled={solved || missed}
-              onClick={() => (i === quiz.right ? onDone(wrong.length ? 50 : 100) : setWrong([...wrong, i]))}
+              onClick={() =>
+                i === quiz.right ? onDone(wrong.length ? 50 : 100) : setWrong([...wrong, i])
+              }
               className={`min-h-14 border-2 px-3 py-2 text-left disabled:cursor-default ${
-                right ? 'border-region bg-region font-semibold text-on-region' : missed ? 'border-line text-muted line-through' : 'border-line hover:border-region disabled:text-muted'
+                right
+                  ? 'border-region bg-region font-semibold text-on-region'
+                  : missed
+                    ? 'border-line text-muted line-through'
+                    : 'border-line hover:border-region disabled:text-muted'
               }`}
             >
               {option}

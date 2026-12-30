@@ -158,6 +158,33 @@ test('strips, fit and downloads', async ({ page }) => {
   expect((await download).suggestedFilename()).toBe('curvas-funciones-areas-integrales.png')
 })
 
+test('the start page shows each technique with its formula and working', async ({ page }) => {
+  await page.goto('/')
+  const demo = page.getByRole('region', { name: 'Demostración con una hoja' })
+  const seen = new Set<string>()
+  for (const name of ['Geometría clásica', 'Geometría analítica', 'Cálculo integral', 'Computación']) {
+    await demo.getByRole('button', { name }).click()
+    seen.add(await demo.getByTestId('formula').innerText())
+    await expect(demo.getByTestId('level-area')).toContainText('px')
+    await noSidewaysScroll(page)
+  }
+  expect(seen.size).toBe(4)
+})
+
+test('picture, formula and final area stand together', async ({ page }, info) => {
+  await upload(page, example('leaf.jpg'))
+  await calculate(page)
+  const plane = (await page.locator('#level [data-layer=classic]').boundingBox())!
+  const area = (await page.locator('#level').getByTestId('area').boundingBox())!
+  const formula = (await page.locator('#level').getByTestId('formula').boundingBox())!
+  if (info.project.name.includes('mobile') || info.project.name.includes('móvil')) {
+    expect(formula.y).toBeGreaterThan(plane.y)
+  } else {
+    expect(formula.x).toBeGreaterThan(plane.x + plane.width - 5)
+    expect(area.x).toBeGreaterThan(plane.x + plane.width - 5)
+  }
+})
+
 test('the steps lead back without losing the photo', async ({ page }) => {
   await upload(page, example('leaf.jpg'))
   await calculate(page)

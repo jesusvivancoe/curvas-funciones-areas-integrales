@@ -1,3 +1,6 @@
+import katex from 'katex'
+import demoData from '../demo.json'
+import { working } from '../lib/techniques'
 import { analyze, ApiError, checkFile, segment } from '../lib/api'
 import { percent, sig, ticks } from '../lib/format'
 import { guessPoints, QUIZZES, rank, total } from '../lib/game'
@@ -114,5 +117,41 @@ describe('api errors', () => {
     expect(body.get('mask')).toBeInstanceOf(File)
     expect(JSON.parse(body.get('scale') as string)).toEqual(scale)
     expect(body.get('degree')).toBe('3')
+  })
+})
+
+describe('formulas beside the picture', () => {
+  const demo = demoData as unknown as Analysis
+  const dials = { strips: 8, stripSum: 5, limit: false, cells: 10, across: 5, cellArea: 40 }
+  it('writes formula, data and value for every technique', () => {
+    for (const limit of [false, true])
+      for (const level of [0, 1, 2, 3]) {
+        const w = working(demo, level, { ...dials, limit })
+        for (const tex of [w.formula, w.data]) {
+          expect(tex.length).toBeGreaterThan(5)
+          expect(() => katex.renderToString(tex, { throwOnError: true })).not.toThrow()
+        }
+        expect(w.area).toBeGreaterThan(0)
+      }
+  })
+  it('takes the value from the technique on screen', () => {
+    expect(working(demo, 0, dials).area).toBe(demo.journey.classic.area)
+    expect(working(demo, 1, dials).area).toBe(demo.journey.analytic.area)
+    expect(working(demo, 2, dials).area).toBe(5)
+    expect(working(demo, 2, { ...dials, limit: true }).area).toBe(demo.integral.area)
+    expect(working(demo, 3, dials).area).toBe(40)
+  })
+  it('shows data that give the same value on a calculator', () => {
+    const plain = (tex: string) => tex.replaceAll('\\,', '').replaceAll('{,}', '').replaceAll(' ', '')
+    const strips = makeStrips(demo.slices, 8)
+    const pixels = makePixels(demo.slices, 12, ...demo.region.y)
+    const real = {
+      strips: 8, stripSum: stripArea(strips), limit: false,
+      cells: pixels.cells.length, across: 12, cellArea: pixels.area,
+    }
+    const sum = /A\\approx(\d+)\\cdot\\tfrac\{(\d+)\}\{(\d+)\}/.exec(plain(working(demo, 2, real).data))!
+    expect((Number(sum[1]) * Number(sum[2])) / Number(sum[3]) / real.stripSum).toBeCloseTo(1, 3)
+    const count = /(\d+)\\cdot\\left\(\\tfrac\{(\d+)\}\{(\d+)\}/.exec(plain(working(demo, 3, real).data))!
+    expect((Number(count[1]) * (Number(count[2]) / Number(count[3])) ** 2) / pixels.area).toBeCloseTo(1, 4)
   })
 })

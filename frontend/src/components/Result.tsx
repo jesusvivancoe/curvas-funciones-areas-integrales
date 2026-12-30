@@ -56,33 +56,32 @@ export default function Result({
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pt-5 pb-16">
-      <section className="text-center">
-        <h1 className="text-2xl text-muted">{t(p ? 'areaReal' : 'area')}</h1>
-        <p className="mt-1 text-5xl sm:text-6xl" data-testid="area" data-value={p ? p.area : a.area_px2}>
-          <Tex>{`${p ? sig(p.area) : texInt(a.area_px2)}${unit}`}</Tex>
-        </p>
-        <p className="mt-2 text-muted">
-          {t('margin')}: <Tex>{low!}</Tex> {t('to')} <Tex>{`${high}${unit}`}</Tex>
-        </p>
-        {trueArea !== null && (
-          <p className="text-muted" data-testid="true-area" data-value={trueArea}>
-            {t('trueArea')}: <Tex>{`${texInt(trueArea)}\\ \\text{px}^2`}</Tex> (
-            {percent((100 * (a.area_px2 - trueArea)) / trueArea)})
+    <main className="mx-auto max-w-6xl px-4 pt-3 pb-16 sm:px-5">
+      <Levels a={a} imageUrl={imageUrl} game={game} onQuiz={onQuiz}>
+        <div className="mt-5 rounded-sm border-2 border-region px-3 pt-2 pb-3 text-center">
+          <h2 className="text-2xl text-accent">{t(p ? 'areaReal' : 'final')}</h2>
+          <p className="text-4xl sm:text-5xl" data-testid="area" data-value={p ? p.area : a.area_px2}>
+            <Tex>{`${p ? sig(p.area) : texInt(a.area_px2)}${unit}`}</Tex>
           </p>
-        )}
-        {guess && (
-          <p className="mt-2 text-lg" role="status">
-            {t('guessWas')} {guess.value} % {t('guessReal')}{' '}
-            {((100 * a.area_px2) / (a.image.width * a.image.height)).toFixed(1)} %:{' '}
-            <b className="font-pixel text-3xl font-normal">+{guess.points}</b>
+          <p className="text-muted">
+            {t('margin')}: <Tex>{low!}</Tex> {t('to')} <Tex>{`${high}${unit}`}</Tex>
           </p>
-        )}
-      </section>
+          {trueArea !== null && (
+            <p className="text-muted" data-testid="true-area" data-value={trueArea}>
+              {t('trueArea')}: <Tex>{`${texInt(trueArea)}\\ \\text{px}^2`}</Tex> (
+              {percent((100 * (a.area_px2 - trueArea)) / trueArea)})
+            </p>
+          )}
+          {guess && (
+            <p className="mt-1" role="status">
+              {t('guessWas')} {guess.value} % {t('guessReal')}{' '}
+              {((100 * a.area_px2) / (a.image.width * a.image.height)).toFixed(1)} %:{' '}
+              <b className="font-pixel text-2xl font-normal">+{guess.points}</b>
+            </p>
+          )}
+        </div>
+      </Levels>
 
-      <div className="mt-7">
-        <Levels a={a} imageUrl={imageUrl} game={game} onQuiz={onQuiz} />
-      </div>
       <div className="mt-5 mb-10 flex flex-wrap justify-center gap-x-2">
         <button className="btn-text" onClick={onAdjust} disabled={busy}>
           <Icon name="undo" />
@@ -94,6 +93,7 @@ export default function Result({
         </button>
       </div>
 
+      <div className="mx-auto max-w-3xl">
       <h2 className="mb-2 text-center text-3xl sm:text-4xl">{t('solution')}</h2>
       <div className="tile px-4 py-5 sm:px-8">
         <Explanation a={a} />
@@ -153,6 +153,7 @@ export default function Result({
           <Icon name="down" />
           {t('data')}
         </button>
+      </div>
       </div>
     </main>
   )

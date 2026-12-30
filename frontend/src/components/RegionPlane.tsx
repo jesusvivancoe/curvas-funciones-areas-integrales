@@ -12,12 +12,14 @@ export type PlaneView =
   | { kind: 'strips' | 'pixels'; n: number }
 
 /** The measured region on a coordinate plane. Everything drawn comes from the analysis. */
-export function RegionPlane({ a, imageUrl, view: mode, whole = false }: {
+export function RegionPlane({ a, imageUrl, view: mode, whole = false, compact = false }: {
   a: Analysis
   imageUrl: string
   view: PlaneView
   /** Show the entire photo instead of the region. */
   whole?: boolean
+  /** Lower, for small places. */
+  compact?: boolean
 }) {
   const [ref, width] = useWidth<HTMLDivElement>(720)
   const [hover, setHover] = useState<number | null>(null)
@@ -40,7 +42,7 @@ export function RegionPlane({ a, imageUrl, view: mode, whole = false }: {
     : { left: 52, right: 14, top: 14, bottom: 40 }
 
   // Same scale on both axes: areas on screen must be true to the photo.
-  const maxHeight = Math.max(300, Math.min(whole ? 420 : 520, width * 0.95))
+  const maxHeight = Math.max(compact ? 230 : 300, Math.min(whole ? 420 : compact ? 270 : 480, width * 0.95))
   const k = Math.min(
     (width - M.left - M.right) / (view.x1 - view.x0),
     (maxHeight - M.top - M.bottom) / (view.y1 - view.y0),
