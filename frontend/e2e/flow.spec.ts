@@ -59,7 +59,7 @@ test('every example works from the start page', async ({ page }) => {
     const [area, truth] = [await value(page, 'area'), await value(page, 'true-area')]
     if (i === 1) expect(area).toBeCloseTo(7.12, 1) // the coin has a scale: cm²
     else expect(Math.abs(area / truth - 1)).toBeLessThan(0.08)
-    await page.getByRole('button', { name: /Integrárea/ }).click()
+    await page.getByRole('button', { name: /Curvas, funciones, áreas e integrales/ }).click()
   }
 })
 
@@ -155,5 +155,5 @@ test('strips, fit and downloads', async ({ page }) => {
   await expect(page.locator('#steps')).toContainText(/polinomios de grado/)
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Descargar figura' }).click()
-  expect((await download).suggestedFilename()).toBe('integrarea.png')
+  expect((await download).suggestedFilename()).toBe('curvas-funciones-areas-integrales.png')
 })

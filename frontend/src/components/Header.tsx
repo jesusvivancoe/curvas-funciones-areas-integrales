@@ -9,7 +9,7 @@ export function Header({ onHome }: { onHome: () => void }) {
       <button
         onClick={onHome}
         aria-label={`${APP}. ${t('home')}`}
-        className="flex min-h-11 items-center gap-2 font-serif text-xl"
+        className="flex min-h-11 items-center gap-2 text-left font-serif text-base leading-tight sm:text-xl"
       >
         <span className="text-2xl text-upper italic" aria-hidden>
           ∫

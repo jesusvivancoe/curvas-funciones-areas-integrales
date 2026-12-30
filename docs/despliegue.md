@@ -26,7 +26,7 @@ Railway, Fly.io, Google Cloud Run o un servidor propio pueden ejecutar el mismo 
 1. Despliega la API como en la opción A.
 2. En Vercel, importa el repositorio con **Root Directory** `frontend`.
 3. Añade la variable `VITE_API_URL` con la URL de la API, sin barra final, y despliega.
-4. En Render, añade `CORS_ORIGINS` con la URL exacta de Vercel, por ejemplo `https://integrarea.vercel.app`.
+4. En Render, añade `CORS_ORIGINS` con la URL exacta de Vercel, por ejemplo `https://curvas-funciones-areas-integrales.vercel.app`.
 
 `VITE_API_URL` se lee durante la construcción: si la cambias, vuelve a desplegar.
 

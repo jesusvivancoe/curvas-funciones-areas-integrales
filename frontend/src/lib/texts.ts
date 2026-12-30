@@ -1,6 +1,6 @@
 /** Every text of the interface. Explanations come from the backend. */
-export const APP = 'Integrárea'
-export const REPO = 'https://github.com/jesusvivancoe/integrarea'
+export const APP = 'Curvas, funciones, áreas e integrales'
+export const REPO = 'https://github.com/jesusvivancoe/curvas-funciones-areas-integrales'
 
 const texts = {
   title: 'Mira el mundo a través de integrales',

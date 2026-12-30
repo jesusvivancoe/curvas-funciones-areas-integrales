@@ -1,4 +1,4 @@
-# Integrárea
+# Curvas, funciones, áreas e integrales
 
 **Mira el mundo a través de integrales.** Sube una foto, selecciona un objeto y obtén su área junto con la integral que la explica, escrita con tus propios números. Es una herramienta educativa, gratuita y de código abierto.
 

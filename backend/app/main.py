@@ -1,4 +1,4 @@
-"""Integrárea API. Run with: uvicorn app.main:app"""
+"""Curvas, funciones, áreas e integrales API. Run with: uvicorn app.main:app"""
 
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ from app.api.routes import router
 from app.config import settings
 from app.errors import UserError
 
-log = logging.getLogger("integrarea")
+log = logging.getLogger("curvas-funciones-areas-integrales")
 
 app = FastAPI(
-    title="Integrárea API",
+    title="Curvas, funciones, áreas e integrales API",
     version=__version__,
     description="De una foto a una integral. Las imágenes se procesan en memoria y se descartan.",
     docs_url="/api/docs",

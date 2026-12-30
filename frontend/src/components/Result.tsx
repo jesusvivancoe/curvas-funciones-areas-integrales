@@ -36,7 +36,7 @@ export default function Result({
   const saveFigure = async () => {
     setPreparing(true)
     const url = await onFigure()
-    if (url) download(url, 'integrarea.png')
+    if (url) download(url, 'curvas-funciones-areas-integrales.png')
     setPreparing(false)
   }
   const saveData = () => {
@@ -45,7 +45,7 @@ export default function Result({
         type: 'application/json',
       }),
     )
-    download(url, 'integrarea.json')
+    download(url, 'curvas-funciones-areas-integrales.json')
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
