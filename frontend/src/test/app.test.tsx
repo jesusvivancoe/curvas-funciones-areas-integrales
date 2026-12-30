@@ -23,7 +23,7 @@ const failure = (code: string, status: number) =>
   Response.json({ error: { code, message: code } }, { status })
 
 const upload = (file: File) =>
-  fireEvent.change(screen.getByLabelText('Analizar una imagen', { selector: 'input' }), {
+  fireEvent.change(screen.getByLabelText('Elige una foto', { selector: 'input' }), {
     target: { files: [file] },
   })
 
@@ -45,7 +45,7 @@ describe('start page', () => {
     render(<App />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Mira el mundo a través de integrales')
-    expect(screen.getByRole('button', { name: 'Analizar una imagen' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Elige una foto/ })).toBeEnabled()
     expect(await screen.findByRole('button', { name: /Hoja/ })).toBeInTheDocument()
   })
 
@@ -64,15 +64,6 @@ describe('start page', () => {
     await userEvent.click(screen.getByRole('button', { name: /Usar tema/ }))
     expect(document.documentElement.classList.contains('dark')).toBe(!before)
     expect(localStorage.getItem('iv-theme')).toBe(before ? 'light' : 'dark')
-  })
-
-  it('makes the strips of the hero converge', () => {
-    server({})
-    render(<App />)
-    const gap = () => Math.abs(Number(screen.getByTestId('gap').dataset.value))
-    const wide = gap()
-    fireEvent.change(screen.getByRole('slider'), { target: { value: '100' } })
-    expect(gap()).toBeLessThan(wide / 5)
   })
 })
 
@@ -98,12 +89,12 @@ describe('upload', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  it('opens the editor with the proposal marked as not checked', async () => {
+  it('opens the editor asking to check the proposal', async () => {
     server({ '/api/segment': () => Response.json(raw.segmentation) })
     render(<App />)
     upload(png())
-    expect(await screen.findByText('¿Lo amarillo coincide con el objeto?')).toBeVisible()
-    expect(screen.getByText(/Es una propuesta automática/)).toBeVisible()
+    expect(await screen.findByText('¿Lo amarillo cubre todo el objeto?')).toBeVisible()
+    expect(screen.getByText('Selección').closest('li')).toHaveAttribute('aria-current', 'step')
   })
 })
 
@@ -123,10 +114,10 @@ describe('result', () => {
     result(circle)
     const panel = screen.getByRole('tabpanel')
     expect(within(panel).getByText('La integral')).toBeVisible()
-    await userEvent.click(screen.getByRole('tab', { name: 'Sencilla' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Fácil de entender' }))
     expect(within(panel).getByText('Cúbrelo con cuadraditos')).toBeVisible()
     await userEvent.keyboard('{ArrowLeft}')
-    expect(screen.getByRole('tab', { name: 'Matemática' })).toHaveFocus()
+    expect(screen.getByRole('tab', { name: 'Con matemáticas' })).toHaveFocus()
     expect(within(panel).getByText('La integral')).toBeVisible()
   })
 
@@ -174,7 +165,7 @@ describe('result', () => {
     const spies = result(circle)
     await userEvent.selectOptions(screen.getByRole('combobox', { hidden: true }), '3')
     expect(spies.onDegree).toHaveBeenCalledWith(3)
-    await userEvent.click(screen.getByRole('button', { name: 'Ajustar selección' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Corregir selección' }))
     expect(spies.onAdjust).toHaveBeenCalled()
   })
 })

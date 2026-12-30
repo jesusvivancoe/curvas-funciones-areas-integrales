@@ -22,7 +22,7 @@ export function Explanation({ a }: { a: Analysis }) {
   const before = (i: number) => steps.slice(0, i).reduce((n, s) => n + s.latex.length, 0)
   return (
     <section>
-      <div role="tablist" aria-label={t('modes')} className="flex justify-center gap-6" onKeyDown={onKey}>
+      <div role="tablist" aria-label={t('modes')} className="flex justify-center gap-7" onKeyDown={onKey}>
         {MODES.map(([id, label]) => (
           <button
             key={id}
@@ -32,7 +32,7 @@ export function Explanation({ a }: { a: Analysis }) {
             aria-controls="steps"
             tabIndex={mode === id ? 0 : -1}
             onClick={() => setMode(id)}
-            className="min-h-11 border-b-2 border-transparent font-serif text-lg text-muted aria-selected:border-ink aria-selected:text-ink"
+            className="min-h-11 border-b-3 border-transparent font-serif text-lg text-muted aria-selected:border-region aria-selected:text-ink"
           >
             {t(label)}
           </button>

@@ -10,18 +10,18 @@ import {
   maskToPng,
 } from '../lib/mask'
 import { t, type Key } from '../lib/texts'
+import { Icon, type IconName } from './Icon'
 import type { Region, Scale, Segmentation, Unit } from '../lib/types'
 
 export type Tool = 'pick' | 'rect' | 'trace' | 'paint' | 'erase' | 'scale'
 type Point = [number, number]
 
-const TOOLS: { id: Tool; label: Key; hint: Key }[] = [
-  { id: 'pick', label: 'toolPick', hint: 'toolPickHint' },
-  { id: 'rect', label: 'toolRect', hint: 'toolRectHint' },
-  { id: 'trace', label: 'toolTrace', hint: 'toolTraceHint' },
-  { id: 'paint', label: 'toolPaint', hint: 'toolPaintHint' },
-  { id: 'erase', label: 'toolErase', hint: 'toolEraseHint' },
-  { id: 'scale', label: 'toolScale', hint: 'toolScaleHint' },
+const TOOLS: { id: Tool; label: Key; hint: Key; icon: IconName }[] = [
+  { id: 'pick', label: 'toolPick', hint: 'toolPickHint', icon: 'pick' },
+  { id: 'paint', label: 'toolPaint', hint: 'toolPaintHint', icon: 'add' },
+  { id: 'erase', label: 'toolErase', hint: 'toolEraseHint', icon: 'remove' },
+  { id: 'rect', label: 'toolRect', hint: 'toolRectHint', icon: 'rect' },
+  { id: 'trace', label: 'toolTrace', hint: 'toolTraceHint', icon: 'trace' },
 ]
 const PRESETS: { id: string; label: Key; length: number; unit: Unit }[] = [
   { id: 'card', label: 'presetCard', length: 8.56, unit: 'cm' },
@@ -46,11 +46,10 @@ interface Props {
   onRect: (rect: number[]) => Promise<Segmentation | null>
   onCalculate: (s: Selection) => void
   onEmpty: () => void
-  onOther: () => void
 }
 
 export function Editor({
-  imageUrl, segmentation, initial, busy, onRect, onCalculate, onEmpty, onOther,
+  imageUrl, segmentation, initial, busy, onRect, onCalculate, onEmpty,
 }: Props) {
   const { width, height } = segmentation
   const view = useRef<HTMLCanvasElement>(null)
@@ -316,31 +315,30 @@ export function Editor({
     })
   }
 
-  const hint = TOOLS.find((x) => x.id === tool)?.hint
+  const hint = TOOLS.find((x) => x.id === tool)?.hint ?? 'toolScaleHint'
   const available = useMemo(
     () => TOOLS.filter((x) => x.id !== 'pick' || segmentation.regions.length > 1),
     [segmentation],
   )
 
-  const notes = segmentation.warnings.filter((w) => w.code !== 'unverified_selection')
+  const notes = segmentation.warnings.filter((w) => !['unverified_selection', 'several_regions'].includes(w.code))
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pt-4 pb-16">
+    <main className="mx-auto max-w-3xl px-5 pt-4">
       <div className="text-center">
-        <h1 className="text-3xl">{t('checkTitle')}</h1>
-        <p className="mt-2 font-serif text-lg text-muted">{t('checkText')}</p>
+        <h1 className="text-2xl sm:text-4xl">{t('checkTitle')}</h1>
         {notes.map((w) => (
-          <p key={w.code} className="font-serif text-muted">
+          <p key={w.code} className="mt-1 font-serif text-muted">
             {w.text}
           </p>
         ))}
       </div>
 
-      <div role="radiogroup" aria-label={t('tools')} className="mt-5 flex flex-wrap justify-center gap-x-1">
+      <div role="radiogroup" aria-label={t('tools')} className="mt-4 flex justify-center gap-1 sm:gap-2">
         {available.map((x) => (
           <label
             key={x.id}
-            className="btn cursor-pointer px-3 font-medium text-muted hover:text-ink has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-upper"
+            className="flex min-w-16 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-1.5 py-2 text-sm text-muted hover:text-ink has-checked:bg-region has-checked:text-[#15181d] has-focus-visible:outline-3 has-focus-visible:outline-upper sm:min-w-20"
           >
             <input
               type="radio"
@@ -349,12 +347,13 @@ export function Editor({
               checked={tool === x.id}
               onChange={() => setTool(x.id)}
             />
+            <Icon name={x.icon} className="size-6" />
             {t(x.label)}
           </label>
         ))}
       </div>
-      <div className="flex min-h-12 flex-wrap items-center justify-center gap-x-5 text-center text-sm text-muted">
-        <p>{hint && t(hint)}</p>
+      <div className="flex min-h-12 flex-wrap items-center justify-center gap-x-5 py-1 text-center text-muted">
+        <p>{t(hint)}</p>
         {(tool === 'paint' || tool === 'erase') && (
           <label className="flex items-center gap-2">
             {t('brush')}
@@ -363,6 +362,7 @@ export function Editor({
               min={4}
               max={120}
               value={brush}
+              className="w-28"
               onChange={(e) => setBrush(Number(e.target.value))}
             />
           </label>
@@ -376,78 +376,17 @@ export function Editor({
         role="img"
         aria-label={t('canvasLabel')}
         data-ready={ready}
+        data-share={share.toFixed(2)}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={() => void up()}
         onPointerCancel={() => void up()}
-        className={`mx-auto block max-h-[62vh] max-w-full touch-none rounded-sm ${tool === 'pick' ? 'cursor-pointer' : 'cursor-crosshair'}`}
+        className={`mx-auto block max-h-[48vh] max-w-full touch-none rounded-xl ${tool === 'pick' ? 'cursor-pointer' : 'cursor-crosshair'}`}
       />
 
-      {line && (
-        <div className="mt-4 flex flex-wrap items-end justify-center gap-2 text-sm">
-          <label>
-            {t('scaleLength')}
-            <input
-              className="field mt-1 block w-28"
-              inputMode="decimal"
-              value={length}
-              aria-invalid={scaleBad}
-              aria-describedby={scaleBad ? 'scale-bad' : undefined}
-              onChange={(e) => setLength(e.target.value)}
-            />
-          </label>
-          <label>
-            {t('scaleUnit')}
-            <select
-              className="field mt-1 block w-20"
-              value={unit}
-              onChange={(e) => setUnit(e.target.value as Unit)}
-            >
-              {UNITS.map((u) => (
-                <option key={u}>{u}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t('scalePreset')}
-            <select
-              className="field mt-1 block"
-              value={PRESETS.find((p) => p.length === lengthValue && p.unit === unit)?.id ?? ''}
-              onChange={(e) => {
-                const p = PRESETS.find((x) => x.id === e.target.value)
-                if (p) {
-                  setLength(String(p.length))
-                  setUnit(p.unit)
-                }
-              }}
-            >
-              <option value="">{t('presetNone')}</option>
-              {PRESETS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {t(p.label)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            className="btn-text"
-            onClick={() => {
-              setLine(null)
-              setLength('')
-            }}
-          >
-            {t('scaleRemove')}
-          </button>
-          {scaleBad && (
-            <p id="scale-bad" className="basis-full text-center text-danger">
-              {t('scaleInvalid')}
-            </p>
-          )}
-        </div>
-      )}
-
-      <div className="mt-3 flex flex-wrap items-center justify-center">
+      <div className="mt-1 flex min-h-11 flex-wrap items-center justify-center gap-x-1">
         <button className="btn-text" onClick={undo} disabled={!undoCount || busy}>
+          <Icon name="undo" />
           {t('undo')}
         </button>
         <button
@@ -455,30 +394,83 @@ export function Editor({
           disabled={!ready || busy}
           onClick={() => original.current && replace(copyMask(original.current))}
         >
+          <Icon name="reset" />
           {t('reset')}
         </button>
-        <button
-          className="btn-text"
-          disabled={!ready || busy}
-          onClick={() => replace(blankMask(width, height))}
-        >
-          {t('clear')}
-        </button>
-        <span className="px-3 text-sm text-muted" data-testid="share">
-          {t('selected')}: {share.toFixed(1)} %
-        </span>
+        {!line && (
+          <button
+            className="btn-text aria-pressed:text-ink aria-pressed:underline"
+            aria-pressed={tool === 'scale'}
+            disabled={!ready || busy}
+            onClick={() => setTool('scale')}
+          >
+            <Icon name="ruler" />
+            {t('scaleAsk')}
+          </button>
+        )}
       </div>
 
-      <div className="mt-5 flex flex-col items-center gap-1">
+      <div className="sticky bottom-0 bg-ground pt-1 pb-4 text-center">
+      {line && (
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 pb-3 sm:gap-x-3">
+          <Icon name="ruler" className="size-6 text-lower max-sm:hidden" />
+          <label htmlFor="length">{t('scaleLength')}</label>
+          <span className="flex gap-1.5">
+            <input
+              id="length"
+              className="field w-18 text-right"
+              inputMode="decimal"
+              autoFocus={!initial.scale}
+              value={length}
+              aria-invalid={scaleBad}
+              onChange={(e) => setLength(e.target.value)}
+            />
+            <select
+              className="field"
+              aria-label={t('scaleUnit')}
+              value={unit}
+              onChange={(e) => setUnit(e.target.value as Unit)}
+            >
+              {UNITS.map((u) => (
+                <option key={u}>{u}</option>
+              ))}
+            </select>
+          </span>
+          <button
+            className="btn-text w-11 px-0"
+            aria-label={t('scaleRemove')}
+            title={t('scaleRemove')}
+            onClick={() => {
+              setLine(null)
+              setLength('')
+            }}
+          >
+            <Icon name="close" />
+          </button>
+          {scaleBad && (
+            <p className="flex basis-full flex-wrap items-center justify-center gap-2">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  className="min-h-10 rounded-full border border-line px-4 text-sm hover:border-ink"
+                  onClick={() => {
+                    setLength(String(p.length))
+                    setUnit(p.unit)
+                  }}
+                >
+                  {t(p.label)}
+                </button>
+              ))}
+            </p>
+          )}
+        </div>
+      )}
         <button
-          className="btn-main min-h-13 px-7 text-lg"
+          className="btn-main min-h-14 w-full max-w-sm text-lg"
           disabled={!ready || busy || scaleBad}
           onClick={calculate}
         >
-          {t('calculate')}
-        </button>
-        <button className="btn-text" onClick={onOther} disabled={busy}>
-          {t('otherImage')}
+          {t(scaleBad ? 'scaleInvalid' : 'calculate')}
         </button>
       </div>
     </main>

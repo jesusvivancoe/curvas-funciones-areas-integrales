@@ -11,7 +11,7 @@
 ## Cómo funciona
 
 1. **Contorno.** OpenCV propone una selección, sin API de pago ni modelos que descargar.
-2. **Revisión.** Tú la corriges: eliges regiones, encuadras, trazas, pintas o borras. Un contorno automático nunca se presenta como correcto.
+2. **Revisión.** Tú la corriges: añades, quitas, encierras el objeto en un recuadro o dibujas su contorno. Un contorno automático nunca se presenta como correcto.
 3. **Integral.** Los bordes se ajustan con funciones y se integran de forma simbólica. Las formas con huecos o esquinas se dividen en piezas.
 4. **Explicación.** Una versión matemática, compuesta como un artículo de LaTeX con ecuaciones numeradas, y otra sencilla para quien empieza.
 

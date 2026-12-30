@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type DragEven
 import { Editor, type Selection } from './components/Editor'
 import { Header } from './components/Header'
 import { Home } from './components/Home'
+import { Steps } from './components/Steps'
 import { analyze, ApiError, checkFile, getExampleFile, segment } from './lib/api'
 import { loadImage } from './lib/mask'
 import { errorText, t } from './lib/texts'
@@ -130,7 +131,12 @@ export default function App() {
       }}
       onDrop={onDrop}
     >
-      <Header onHome={home} />
+      <Header onHome={home}>
+        <Steps
+          current={!job ? 0 : result ? 2 : 1}
+          onGo={(step) => (step === 0 ? home() : setResult(null))}
+        />
+      </Header>
       <input
         ref={input}
         type="file"
@@ -170,7 +176,6 @@ export default function App() {
             void calculate(job.file, s, null).then(() => window.scrollTo({ top: 0 }))
           }
           onEmpty={() => setError('empty_selection')}
-          onOther={pick}
         />
       )}
       {job && result && selection && (

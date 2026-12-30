@@ -4,6 +4,7 @@ import { t } from '../lib/texts'
 import type { Analysis } from '../lib/types'
 import { ErrorChart } from './ErrorChart'
 import { Explanation } from './Explanation'
+import { Icon } from './Icon'
 import { RegionPlane } from './RegionPlane'
 import { Tex } from './Tex'
 
@@ -50,15 +51,14 @@ export default function Result({
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pt-4 pb-16">
+    <main className="mx-auto max-w-3xl px-5 pt-5 pb-16">
       <section className="text-center">
         <h1 className="text-lg text-muted">{t(p ? 'areaReal' : 'area')}</h1>
-        <p className="mt-1 text-4xl sm:text-5xl" data-testid="area" data-value={p ? p.area : a.area_px2}>
+        <p className="mt-1 text-5xl sm:text-6xl" data-testid="area" data-value={p ? p.area : a.area_px2}>
           <Tex>{`${p ? sig(p.area) : texInt(a.area_px2)}${unit}`}</Tex>
         </p>
         <p className="mt-2 font-serif text-muted">
-          {t('between')} <Tex>{low!}</Tex> {t('and')} <Tex>{`${high}${unit}`}</Tex>,{' '}
-          {t(p ? 'ifEdgeReal' : 'ifEdge')}
+          {t('margin')}: <Tex>{low!}</Tex> {t('to')} <Tex>{`${high}${unit}`}</Tex>
         </p>
         {trueArea !== null && (
           <p className="font-serif text-muted" data-testid="true-area" data-value={trueArea}>
@@ -74,11 +74,13 @@ export default function Result({
       <div className="mt-4">
         <RegionPlane a={a} imageUrl={imageUrl} />
       </div>
-      <div className="mt-4 mb-10 flex flex-wrap justify-center gap-2">
-        <button className="btn-quiet" onClick={onAdjust} disabled={busy}>
+      <div className="mt-5 mb-10 flex flex-wrap justify-center gap-x-2">
+        <button className="btn-text" onClick={onAdjust} disabled={busy}>
+          <Icon name="undo" />
           {t('adjust')}
         </button>
-        <button className="btn-quiet" onClick={onOther} disabled={busy}>
+        <button className="btn-text" onClick={onOther} disabled={busy}>
+          <Icon name="photo" />
           {t('otherImage')}
         </button>
       </div>
@@ -114,11 +116,9 @@ export default function Result({
           </ul>
         </Fold>
         <Fold title={t('options')}>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="mr-auto flex items-center gap-2">
-              {t('fit')}
               <select
                 className="field"
+                aria-label={t('fit')}
                 disabled={busy}
                 value={a.integral.degree ?? ''}
                 onChange={(e) => onDegree(e.target.value === '' ? null : Number(e.target.value))}
@@ -130,15 +130,17 @@ export default function Result({
                   </option>
                 ))}
               </select>
-            </label>
-            <button className="btn-quiet" onClick={() => void saveFigure()} disabled={busy || preparing}>
-              {t(preparing ? 'preparing' : 'figure')}
-            </button>
-            <button className="btn-quiet" onClick={saveData}>
-              {t('data')}
-            </button>
-          </div>
         </Fold>
+      </div>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <button className="btn-text" onClick={() => void saveFigure()} disabled={busy || preparing}>
+          <Icon name="down" />
+          {t(preparing ? 'preparing' : 'figure')}
+        </button>
+        <button className="btn-text" onClick={saveData}>
+          <Icon name="down" />
+          {t('data')}
+        </button>
       </div>
     </main>
   )

@@ -6,11 +6,9 @@ import type { Analysis } from '../lib/types'
 import { useWidth } from '../lib/useWidth'
 import { Tex } from './Tex'
 
-type Layer = 'photo' | 'strips' | 'curves'
-const LAYERS: [Layer, Key][] = [
-  ['photo', 'layerPhoto'],
-  ['strips', 'layerStrips'],
-  ['curves', 'layerCurves'],
+const VIEWS: ['curves' | 'strips', Key][] = [
+  ['curves', 'viewCurves'],
+  ['strips', 'viewStrips'],
 ]
 const M = { left: 52, right: 14, top: 14, bottom: 40 }
 
@@ -18,9 +16,7 @@ const M = { left: 52, right: 14, top: 14, bottom: 40 }
 export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) {
   const [ref, width] = useWidth<HTMLDivElement>(720)
   const [n, setN] = useState(24)
-  const [on, setOn] = useState<Record<Layer, boolean>>({
-    photo: true, strips: false, curves: true,
-  })
+  const [mode, setMode] = useState<'curves' | 'strips'>('curves')
   const [hover, setHover] = useState<number | null>(null)
 
   const W = a.image.width
@@ -119,8 +115,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
             </g>
           </g>
           <g clipPath="url(#plot)">
-            {on.photo && (
-              <image
+            <image
                 href={imageUrl}
                 x={X(0)}
                 y={Y(H)}
@@ -129,8 +124,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
                 opacity={0.5}
                 preserveAspectRatio="none"
               />
-            )}
-            {on.strips ? (
+            {mode === 'strips' ? (
               <g fill="var(--region)" fillOpacity={0.55} stroke="var(--ground)" data-layer="strips">
                 {strips.flatMap((s, i) =>
                   s.runs.map(([lo, hi]) => (
@@ -149,7 +143,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
               <path d={outline} fill="var(--region)" fillOpacity={0.45} fillRule="evenodd" />
             )}
             <path d={outline} fill="none" stroke="var(--ink)" strokeWidth={1.25} data-layer="outline" />
-            {on.curves && (
+            {mode === 'curves' && (
               <g data-layer="curves" fill="none" strokeWidth={2.5} strokeLinejoin="round">
                 {limits.map((v) =>
                   alongX ? (
@@ -183,27 +177,36 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
             <Tex>{`x = ${Math.round(hover)}`}</Tex>, {t('slice')} {int(height(runs))} px
           </span>
         ) : (
+          mode === 'curves' && (
           <>
             <LegendItem color="var(--upper)" label={alongX ? 'f(x)' : 'r(y)'} />
             <LegendItem color="var(--lower)" label={alongX ? 'g(x)' : 'l(y)'} />
           </>
+          )
         )}
       </figcaption>
-      <div className="flex flex-wrap items-center justify-center gap-x-6 font-serif">
-        {LAYERS.map(([id, label]) => (
-          <label key={id} className="flex min-h-11 cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              className="size-4"
-              checked={on[id]}
-              onChange={() => setOn({ ...on, [id]: !on[id] })}
-            />
-            {t(label)}
-          </label>
-        ))}
+      <div className="mt-1 flex justify-center">
+        <fieldset className="flex rounded-full border border-line p-1">
+          <legend className="sr-only">{t('view')}</legend>
+          {VIEWS.map(([id, label]) => (
+            <label
+              key={id}
+              className="grid min-h-10 cursor-pointer place-items-center rounded-full px-5 font-medium text-muted has-checked:bg-ink has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-upper"
+            >
+              <input
+                type="radio"
+                name="view"
+                className="sr-only"
+                checked={mode === id}
+                onChange={() => setMode(id)}
+              />
+              {t(label)}
+            </label>
+          ))}
+        </fieldset>
       </div>
-      {on.strips && (
-        <div className="mx-auto grid max-w-xl items-center gap-x-5 font-serif sm:grid-cols-[auto_1fr_auto]">
+      {mode === 'strips' && (
+        <div className="mx-auto mt-2 grid max-w-xl items-center gap-x-5 font-serif sm:grid-cols-[auto_1fr_auto]">
           <label htmlFor="strips">
             {t('strips')}: <span className="inline-block w-8">{strips.length}</span>
           </label>
