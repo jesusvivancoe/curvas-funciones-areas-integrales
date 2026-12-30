@@ -43,15 +43,18 @@ export async function maskFromPng(url: string): Promise<HTMLCanvasElement> {
   return c
 }
 
-export function maskToPng(mask: HTMLCanvasElement): Promise<Blob> {
+/**
+ * Synchronous on purpose. Chrome runs `toBlob` when the page is idle, which on a
+ * busy device can delay the request for seconds without any visible reaction.
+ */
+export function maskToPng(mask: HTMLCanvasElement): Blob {
   const c = blankMask(mask.width, mask.height)
   const ctx = context(c)
   ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, c.width, c.height)
   ctx.drawImage(mask, 0, 0)
-  return new Promise((resolve, reject) =>
-    c.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png'),
-  )
+  const bytes = atob(c.toDataURL('image/png').split(',')[1] ?? '')
+  return new Blob([Uint8Array.from(bytes, (b) => b.charCodeAt(0))], { type: 'image/png' })
 }
 
 export function isEmpty(mask: HTMLCanvasElement): boolean {

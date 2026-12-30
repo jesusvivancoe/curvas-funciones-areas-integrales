@@ -9,6 +9,7 @@ import sympy as sp
 from app.mathematics.fitting import Curve
 
 U = sp.Symbol("u", real=True)
+BREAK = "\n"  # marks where a long sum may continue on the next line
 
 
 @lru_cache(maxsize=64)
@@ -51,13 +52,29 @@ def num(x: float, decimals: int = 2) -> str:
     return "0" if s in ("-0", "") else s
 
 
+TERMS_PER_LINE = 5
+
+
+def wrapped(name: str, body: str) -> str:
+    """`name = body`, broken into lines the way a LaTeX author would."""
+    parts = body.split(BREAK)
+    if len(parts) == 1:
+        return f"{name} = {body}"
+    return (r"\begin{aligned} " + f"{name} ={{}}& "
+            + r" \\ &{}".join(parts) + r" \end{aligned}")
+
+
 def _sum(terms: list[tuple[float, str]]) -> str:
     out = ""
+    used = 0
     for c, body in terms:
         if abs(c) < 0.005:
             continue
         mag = num(abs(c))
         text = body if (mag == "1" and body) else f"{mag}\\,{body}" if body else mag
+        if used and used % TERMS_PER_LINE == 0:
+            out += BREAK
+        used += 1
         out += (" - " if c < 0 else " + ") + text if out else ("-" if c < 0 else "") + text
     return out or "0"
 

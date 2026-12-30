@@ -7,7 +7,7 @@ Text between dollar signs is LaTeX and is typeset by the frontend.
 
 from __future__ import annotations
 
-from app.mathematics.symbolic import num
+from app.mathematics.symbolic import BREAK, num, wrapped
 
 CARD_CM2 = 8.56 * 5.398  # ISO/IEC 7810 ID-1 bank card
 
@@ -52,10 +52,12 @@ def integral_latex(integral: dict) -> dict:
         k = "" if single else f"_{{{i}}}"
         half, mid = num(p["half"]), num(p["mid"])
         primitive = p["antiderivative_latex"]
+        if primitive:
+            primitive = primitive.replace(BREAK, r" \\ &\qquad{}")
         value = _tex_int(p["area"])
         out.append({
-            "upper": rf"{f}{k} = {p['upper']['latex']}",
-            "lower": rf"{g}{k} = {p['lower']['latex']}",
+            "upper": wrapped(f"{f}{k}", p["upper"]["latex"]),
+            "lower": wrapped(f"{g}{k}", p["lower"]["latex"]),
             "limits": rf"{lim[0]}{k} = {num(p['a'], 1)},\quad {lim[1]}{k} = {num(p['b'], 1)}",
             "substitution": rf"u = \dfrac{{{t} - {mid}}}{{{half}}},\qquad d{t} = {half}\,du",
             "integral": rf"A{k} = {half}\int_{{-1}}^{{1}} \bigl({f}{k} - {g}{k}\bigr)\,du",
@@ -154,8 +156,9 @@ def _math(m: dict, width: int, height: int, latex: dict, physical: dict | None) 
         f"Cada corte mide ${f} - {g}$. El área es la suma de todos los cortes entre los límites:",
         [latex["general"], tex["integral"]],
     ))
-    how = ("Cada segmento recto se integra por separado." if main["antiderivative_latex"] is None
-           else "Se busca la primitiva y se evalúa en los extremos (regla de Barrow).")
+    how = ("La integral se parte donde cambia algún segmento recto y se suman los resultados."
+           if main["antiderivative_latex"] is None else
+           "Se busca la primitiva y se evalúa en los extremos (regla de Barrow).")
     quadrature = sum(p["area_quadrature"] for p in pieces)
     steps.append(_step(
         "Evaluación",

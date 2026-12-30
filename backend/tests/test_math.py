@@ -224,3 +224,14 @@ def test_explanations_quote_the_calculation(name):
     assert len(latex["pieces"]) == len(m["integral"]["pieces"])
     for t in [latex["general"], *(v for p in latex["pieces"] for v in p.values())]:
         assert t.count("{") == t.count("}")
+
+
+def test_long_formulas_are_broken_into_lines():
+    m = measure(disc(), degree=10)
+    p = integral_latex(m["integral"])["pieces"][0]
+    for t in (p["upper"], p["evaluation"]):
+        assert r"\\ &" in t
+        assert t.count(r"\begin{aligned}") == t.count(r"\end{aligned}") == 1
+        assert max(line.count("u^") for line in t.split(r"\\")) <= 5
+    short = integral_latex(measure(disc())["integral"])["pieces"][0]
+    assert "aligned" not in short["upper"]

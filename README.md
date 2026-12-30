@@ -2,6 +2,8 @@
 
 **Mira el mundo a través de integrales.** Sube una foto, selecciona un objeto y obtén su área junto con la integral que la explica, escrita con tus propios números. Es una herramienta educativa, gratuita y de código abierto.
 
+**Pruébala: <https://curvas-funciones-areas-integrales.onrender.com>** (si lleva un rato sin visitas, tarda cerca de un minuto en despertar)
+
 [Arquitectura](docs/arquitectura.md) · [Matemáticas](docs/matematicas.md) · [Despliegue](docs/despliegue.md) · [Contribuir](CONTRIBUTING.md)
 
 ![Resultado de una hoja: área, integral y gráfica](docs/images/resultado.png)

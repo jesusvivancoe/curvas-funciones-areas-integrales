@@ -305,12 +305,12 @@ export function Editor({
     refresh()
   }
 
-  const calculate = async () => {
+  const calculate = () => {
     const m = mask.current
     if (!m) return
     if (isEmpty(m)) return onEmpty()
     onCalculate({
-      mask: await maskToPng(m),
+      mask: maskToPng(m),
       canvas: copyMask(m),
       scale: line ? { ...line, length: lengthValue, unit } : null,
     })
@@ -473,7 +473,7 @@ export function Editor({
         <button
           className="btn-main min-h-13 px-7 text-lg"
           disabled={!ready || busy || scaleBad}
-          onClick={() => void calculate()}
+          onClick={calculate}
         >
           {t('calculate')}
         </button>

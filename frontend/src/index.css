@@ -141,6 +141,12 @@
   margin: 0.35em 0;
 }
 
+@media (max-width: 40rem) {
+  .formula {
+    font-size: 0.8em;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
