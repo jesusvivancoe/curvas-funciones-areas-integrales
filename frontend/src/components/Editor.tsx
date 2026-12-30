@@ -326,9 +326,9 @@ export function Editor({
   return (
     <main className="mx-auto max-w-3xl px-5 pt-4">
       <div className="text-center">
-        <h1 className="text-2xl sm:text-4xl">{t('checkTitle')}</h1>
+        <h1 className="text-3xl sm:text-5xl">{t('checkTitle')}</h1>
         {notes.map((w) => (
-          <p key={w.code} className="mt-1 font-serif text-muted">
+          <p key={w.code} className="mt-1 text-muted">
             {w.text}
           </p>
         ))}
@@ -338,7 +338,7 @@ export function Editor({
         {available.map((x) => (
           <label
             key={x.id}
-            className="flex min-w-16 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-1.5 py-2 text-sm text-muted hover:text-ink has-checked:bg-region has-checked:text-[#15181d] has-focus-visible:outline-3 has-focus-visible:outline-upper sm:min-w-20"
+            className="flex min-w-16 cursor-pointer flex-col items-center gap-0.5 rounded-sm px-1.5 py-2 text-sm font-semibold text-muted hover:text-ink has-checked:bg-region has-checked:text-on-region has-focus-visible:outline-3 has-focus-visible:outline-upper sm:min-w-20"
           >
             <input
               type="radio"
@@ -381,7 +381,7 @@ export function Editor({
         onPointerMove={move}
         onPointerUp={() => void up()}
         onPointerCancel={() => void up()}
-        className={`mx-auto block max-h-[48vh] max-w-full touch-none rounded-xl ${tool === 'pick' ? 'cursor-pointer' : 'cursor-crosshair'}`}
+        className={`mx-auto block max-h-[48vh] max-w-full touch-none rounded-sm outline-2 outline-line ${tool === 'pick' ? 'cursor-pointer' : 'cursor-crosshair'}`}
       />
 
       <div className="mt-1 flex min-h-11 flex-wrap items-center justify-center gap-x-1">
@@ -410,7 +410,7 @@ export function Editor({
         )}
       </div>
 
-      <div className="sticky bottom-0 bg-ground pt-1 pb-4 text-center">
+      <div className="sticky bottom-0 bg-linear-to-t from-ground from-75% to-transparent pt-3 pb-4 text-center">
       {line && (
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 pb-3 sm:gap-x-3">
           <Icon name="ruler" className="size-6 text-lower max-sm:hidden" />
@@ -452,7 +452,7 @@ export function Editor({
               {PRESETS.map((p) => (
                 <button
                   key={p.id}
-                  className="min-h-10 rounded-full border border-line px-4 text-sm hover:border-ink"
+                  className="min-h-10 rounded-sm border-2 border-line bg-panel px-4 text-sm hover:border-ink"
                   onClick={() => {
                     setLength(String(p.length))
                     setUnit(p.unit)

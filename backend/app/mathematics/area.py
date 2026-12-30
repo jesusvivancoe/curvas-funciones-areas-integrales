@@ -9,6 +9,7 @@ from scipy.integrate import quad, simpson
 from app.errors import UserError
 from app.mathematics import symbolic
 from app.mathematics.fitting import Curve, fit_edge
+from app.mathematics.journey import analytic, classic
 from app.mathematics.region import (
     Cell,
     boundary,
@@ -173,6 +174,7 @@ def measure(
             "smoothed": smoothed > 0,
             "degree": degree,
         },
+        "journey": {"classic": classic(mask, curves, s), "analytic": analytic(curves, s)},
         "strip_series": [
             {"n": n, "area": strip_sum(h, a0, b0, n) * s2}
             for n in STRIP_SERIES if n <= b0 - a0

@@ -2,6 +2,17 @@
 
 La selección es una cuadrícula de cuadrados de lado 1. El origen es la esquina inferior izquierda de la foto, con $y$ hacia arriba. Las fotos grandes se reducen a 1000 px en su lado mayor y los resultados se convierten a píxeles de la original.
 
+## Los cuatro niveles
+
+La aplicación recorre la evolución del cálculo de áreas con el objeto de la foto. Los dos primeros niveles son aproximaciones reales, y su error se muestra.
+
+1. **Geometría clásica.** Se dibujan alrededor de la selección el rectángulo, la elipse (o el círculo) y el triángulo, y se elige la figura que más coincide con ella (intersección entre unión). Se aplica su fórmula: $b\cdot h$, $\pi a b$, $\pi r^2$ o $\frac{b\cdot h}{2}$. No tiene en cuenta los huecos.
+2. **Geometría analítica.** El borde se simplifica hasta 16 vértices por contorno y se aplica $A = \frac12\left|\sum (x_i y_{i+1} - x_{i+1} y_i)\right|$. Los polígonos inscritos en una curva dan un poco menos: con 16 lados, un círculo pierde cerca de un 2.6 %.
+3. **Cálculo integral.** Franjas de anchura decreciente y, en el límite, la integral de las curvas ajustadas.
+4. **Computación.** Cuadros cada vez más pequeños. Se cuentan los que tienen el centro dentro, y con un cuadro por píxel se obtiene el conteo exacto de la selección.
+
+La **precisión** es $100\,\% - |\text{diferencia}|$ respecto al conteo de píxeles. Compara áreas, no formas: dos figuras distintas pueden tener casi la misma área, y por eso el nivel 1 indica también cuánto coinciden.
+
 ## Cinco métodos
 
 | Método | Fórmula | Qué muestra |

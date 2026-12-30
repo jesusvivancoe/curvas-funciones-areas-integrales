@@ -1,38 +1,46 @@
 import { useMemo, useState, type PointerEvent } from 'react'
-import { int, percent, ticks } from '../lib/format'
-import { height, makeStrips, stripArea } from '../lib/strips'
-import { t, type Key } from '../lib/texts'
+import { int, ticks } from '../lib/format'
+import { makePixels } from '../lib/pixels'
+import { height, makeStrips } from '../lib/strips'
+import { t } from '../lib/texts'
 import type { Analysis } from '../lib/types'
 import { useWidth } from '../lib/useWidth'
 import { Tex } from './Tex'
 
-const VIEWS: ['curves' | 'strips', Key][] = [
-  ['curves', 'viewCurves'],
-  ['strips', 'viewStrips'],
-]
-const M = { left: 52, right: 14, top: 14, bottom: 40 }
+export type PlaneView =
+  | { kind: 'plain' | 'classic' | 'analytic' | 'curves' }
+  | { kind: 'strips' | 'pixels'; n: number }
 
 /** The measured region on a coordinate plane. Everything drawn comes from the analysis. */
-export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) {
+export function RegionPlane({ a, imageUrl, view: mode, whole = false }: {
+  a: Analysis
+  imageUrl: string
+  view: PlaneView
+  /** Show the entire photo instead of the region. */
+  whole?: boolean
+}) {
   const [ref, width] = useWidth<HTMLDivElement>(720)
-  const [n, setN] = useState(24)
-  const [mode, setMode] = useState<'curves' | 'strips'>('curves')
   const [hover, setHover] = useState<number | null>(null)
 
   const W = a.image.width
   const H = a.image.height
   const view = useMemo(() => {
-    const [x0, x1] = a.region.x
-    const [y0, y1] = a.region.y
-    const pad = 0.09 * Math.max(x1 - x0, y1 - y0)
-    return {
-      x0: Math.max(0, x0 - pad), x1: Math.min(W, x1 + pad),
-      y0: Math.max(0, y0 - pad), y1: Math.min(H, y1 + pad),
-    }
-  }, [a, W, H])
+    if (whole) return { x0: 0, x1: W, y0: 0, y1: H }
+    // Room for the classic figure too, so the drawing does not jump between levels.
+    const figure = a.journey.classic.points
+    const xs = [...a.region.x, ...figure.map((p) => p[0])]
+    const ys = [...a.region.y, ...figure.map((p) => p[1])]
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    const pad = 0.05 * Math.max(x1 - x0, y1 - y0)
+    return { x0: x0 - pad, x1: x1 + pad, y0: y0 - pad, y1: y1 + pad }
+  }, [a, W, H, whole])
+
+  const M = whole
+    ? { left: 0, right: 0, top: 0, bottom: 0 }
+    : { left: 52, right: 14, top: 14, bottom: 40 }
 
   // Same scale on both axes: areas on screen must be true to the photo.
-  const maxHeight = Math.max(300, Math.min(620, width * 0.95))
+  const maxHeight = Math.max(300, Math.min(whole ? 420 : 520, width * 0.95))
   const k = Math.min(
     (width - M.left - M.right) / (view.x1 - view.x0),
     (maxHeight - M.top - M.bottom) / (view.y1 - view.y0),
@@ -43,8 +51,16 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
   const X = (x: number) => left + (x - view.x0) * k
   const Y = (y: number) => M.top + (view.y1 - y) * k
 
-  const strips = useMemo(() => makeStrips(a.slices, n), [a, n])
-  const sum = useMemo(() => stripArea(strips), [strips])
+  const strips = useMemo(
+    () => (mode.kind === 'strips' ? makeStrips(a.slices, mode.n) : []),
+    [a, mode],
+  )
+  const pixels = useMemo(
+    () => (mode.kind === 'pixels' ? makePixels(a.slices, mode.n, ...a.region.y) : null),
+    [a, mode],
+  )
+  const draw = (points: [number, number][]) =>
+    'M' + points.map(([x, y]) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join('L') + 'Z'
   const outline = a.contours
     .map((c) => 'M' + c.map(([x, y]) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join('L') + 'Z')
     .join('')
@@ -86,6 +102,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
               <rect x={left} y={M.top} width={plotW} height={plotH} />
             </clipPath>
           </defs>
+          {!whole && (
           <g fontSize={14} fontFamily="var(--font-serif)" fill="var(--muted)" stroke="var(--grid)">
             {ticks(view.x0, view.x1, count).map((v) => (
               <g key={v}>
@@ -114,6 +131,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
               </text>
             </g>
           </g>
+          )}
           <g clipPath="url(#plot)">
             <image
                 href={imageUrl}
@@ -121,11 +139,11 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
                 y={Y(H)}
                 width={W * k}
                 height={H * k}
-                opacity={0.5}
+                opacity={mode.kind === 'plain' ? 1 : 0.8}
                 preserveAspectRatio="none"
               />
-            {mode === 'strips' ? (
-              <g fill="var(--region)" fillOpacity={0.55} stroke="var(--ground)" data-layer="strips">
+            {mode.kind === 'strips' && (
+              <g fill="var(--region)" fillOpacity={0.6} stroke="var(--panel)" data-layer="strips">
                 {strips.flatMap((s, i) =>
                   s.runs.map(([lo, hi]) => (
                     <rect
@@ -139,11 +157,41 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
                   )),
                 )}
               </g>
-            ) : (
+            )}
+            {pixels && (
+              <path
+                data-layer="pixels"
+                data-cells={pixels.cells.length}
+                fill="var(--region)"
+                fillOpacity={0.75}
+                stroke="var(--panel)"
+                strokeWidth={pixels.size * k > 5 ? 1.2 : 0}
+                d={pixels.cells
+                  .map(([x, y]) => {
+                    const c = pixels.size * k
+                    return `M${X(x).toFixed(1)} ${Y(y + pixels.size).toFixed(1)}h${c.toFixed(1)}v${c.toFixed(1)}h-${c.toFixed(1)}z`
+                  })
+                  .join('')}
+              />
+            )}
+            {(mode.kind === 'plain' || mode.kind === 'curves') && (
               <path d={outline} fill="var(--region)" fillOpacity={0.45} fillRule="evenodd" />
             )}
+            {mode.kind === 'classic' && (
+              <path data-layer="classic" d={draw(a.journey.classic.points)} fill="var(--region)" fillOpacity={0.4} stroke="var(--region)" strokeWidth={3} />
+            )}
+            {mode.kind === 'analytic' && (
+              <g data-layer="analytic">
+                <path d={a.journey.analytic.polygons.map(draw).join('')} fill="var(--region)" fillOpacity={0.4} fillRule="evenodd" stroke="var(--upper)" strokeWidth={3} />
+                {a.journey.analytic.polygons.flatMap((p, i) =>
+                  p.slice(1).map(([x, y], j) => (
+                    <rect key={`${i}-${j}`} x={X(x) - 5} y={Y(y) - 5} width={10} height={10} fill="var(--lower)" stroke="var(--panel)" strokeWidth={2} />
+                  )),
+                )}
+              </g>
+            )}
             <path d={outline} fill="none" stroke="var(--ink)" strokeWidth={1.25} data-layer="outline" />
-            {mode === 'curves' && (
+            {mode.kind === 'curves' && (
               <g data-layer="curves" fill="none" strokeWidth={2.5} strokeLinejoin="round">
                 {limits.map((v) =>
                   alongX ? (
@@ -160,7 +208,7 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
                 ))}
               </g>
             )}
-            {hover !== null && runs && (
+            {(mode.kind === 'curves' || mode.kind === 'strips') && hover !== null && runs && (
               <g pointerEvents="none">
                 <line x1={X(hover)} x2={X(hover)} y1={M.top} y2={M.top + plotH} stroke="var(--muted)" />
                 {runs.map(([lo, hi]) => (
@@ -171,58 +219,21 @@ export function RegionPlane({ a, imageUrl }: { a: Analysis; imageUrl: string }) 
           </g>
         </svg>
       </div>
-      <figcaption className="flex min-h-8 flex-wrap items-center justify-center gap-x-6 font-serif">
-        {hover !== null && runs ? (
-          <span data-testid="readout">
-            <Tex>{`x = ${Math.round(hover)}`}</Tex>, {t('slice')} {int(height(runs))} px
-          </span>
-        ) : (
-          mode === 'curves' && (
-          <>
-            <LegendItem color="var(--upper)" label={alongX ? 'f(x)' : 'r(y)'} />
-            <LegendItem color="var(--lower)" label={alongX ? 'g(x)' : 'l(y)'} />
-          </>
-          )
-        )}
-      </figcaption>
-      <div className="mt-1 flex justify-center">
-        <fieldset className="flex rounded-full border border-line p-1">
-          <legend className="sr-only">{t('view')}</legend>
-          {VIEWS.map(([id, label]) => (
-            <label
-              key={id}
-              className="grid min-h-10 cursor-pointer place-items-center rounded-full px-5 font-medium text-muted has-checked:bg-ink has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-upper"
-            >
-              <input
-                type="radio"
-                name="view"
-                className="sr-only"
-                checked={mode === id}
-                onChange={() => setMode(id)}
-              />
-              {t(label)}
-            </label>
-          ))}
-        </fieldset>
-      </div>
-      {mode === 'strips' && (
-        <div className="mx-auto mt-2 grid max-w-xl items-center gap-x-5 font-serif sm:grid-cols-[auto_1fr_auto]">
-          <label htmlFor="strips">
-            {t('strips')}: <span className="inline-block w-8">{strips.length}</span>
-          </label>
-          <input
-            id="strips"
-            type="range"
-            min={2}
-            max={Math.min(200, a.slices.runs.length)}
-            value={n}
-            className="h-11 w-full"
-            onChange={(e) => setN(Number(e.target.value))}
-          />
-          <output htmlFor="strips">
-            {t('sum')}: {int(sum)} px² ({percent((100 * (sum - a.area_px2)) / a.area_px2)})
-          </output>
-        </div>
+      {(mode.kind === 'curves' || mode.kind === 'strips') && (
+        <figcaption className="flex min-h-8 flex-wrap items-center justify-center gap-x-6">
+          {hover !== null && runs ? (
+            <span data-testid="readout">
+              <Tex>{`x = ${Math.round(hover)}`}</Tex>, {t('slice')} {int(height(runs))} px
+            </span>
+          ) : (
+            mode.kind === 'curves' && (
+              <>
+                <LegendItem color="var(--upper)" label={alongX ? 'f(x)' : 'r(y)'} />
+                <LegendItem color="var(--lower)" label={alongX ? 'g(x)' : 'l(y)'} />
+              </>
+            )
+          )}
+        </figcaption>
       )}
     </figure>
   )

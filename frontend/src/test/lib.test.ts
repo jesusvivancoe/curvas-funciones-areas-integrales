@@ -1,5 +1,7 @@
 import { analyze, ApiError, checkFile, segment } from '../lib/api'
 import { percent, sig, ticks } from '../lib/format'
+import { guessPoints, QUIZZES, rank, total } from '../lib/game'
+import { makePixels } from '../lib/pixels'
 import { makeStrips, stripArea } from '../lib/strips'
 import type { Analysis } from '../lib/types'
 import raw from './fixtures.json'
@@ -26,6 +28,34 @@ describe('strips drawn in the browser', () => {
   it('keep holes open', () => {
     const middle = makeStrips(ring.slices, 5)[2]!
     expect(middle.runs).toHaveLength(2)
+  })
+})
+
+describe('squares', () => {
+  it.each([['circle', circle], ['ring', ring]] as const)(
+    'one per pixel are exactly the pixel count: %s',
+    (_, a) => {
+      expect(makePixels(a.slices, 9999, ...a.region.y).area).toBeCloseTo(a.area_px2, 6)
+    },
+  )
+  it('leave the hole open', () => {
+    const { cells, size } = makePixels(ring.slices, 25, ...ring.region.y)
+    const inside = cells.filter(([x, y]) => Math.hypot(x + size / 2 - 40, y + size / 2 - 30) < 8)
+    expect(inside).toHaveLength(0)
+  })
+})
+
+describe('game', () => {
+  it('rewards close estimates and never goes negative', () => {
+    expect([guessPoints(20, 20), guessPoints(30, 20), guessPoints(100, 5)]).toEqual([100, 50, 0])
+  })
+  it('adds up and names the rank', () => {
+    expect(total({ guess: 80, quiz: { 0: 100, 2: 50 } })).toBe(230)
+    expect([0, 120, 300, 500].map(rank)).toEqual(['Aprendiz', 'Geómetra', 'Analista', 'Maestro integral'])
+  })
+  it('has one challenge per level with a valid answer', () => {
+    expect(QUIZZES).toHaveLength(4)
+    for (const q of QUIZZES) expect(q.options[q.right]).toBeTruthy()
   })
 })
 

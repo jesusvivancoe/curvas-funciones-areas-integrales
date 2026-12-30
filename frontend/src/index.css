@@ -2,38 +2,46 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* White paper, black ink. Yellow is reserved for the measured region. */
+/* Night arcade. Yellow is the measured region, the active thing and the score. */
 :root {
-  --ground: #ffffff;
-  --line: #d9dde3;
-  --grid: #eceff3;
-  --ink: #15181d;
-  --muted: #59616d;
-  --accent: #15181d;
+  --ground: #f1ecff;
+  --panel: #ffffff;
+  --line: #cabdf2;
+  --grid: #e6defb;
+  --ink: #1e1547;
+  --muted: #5a4f8a;
+  --accent: #5a2ee0;
+  --accent-deep: #3b1a9e;
   --on-accent: #ffffff;
-  --region: #f2c230;
-  --upper: #1f6fd6;
-  --lower: #d1432f;
-  --danger: #a92a1a;
+  --region: #ffc928;
+  --on-region: #1e1547;
+  --upper: #1668d8;
+  --lower: #d12a62;
+  --danger: #a8194b;
   color-scheme: light;
 }
 .dark {
-  --ground: #14171c;
-  --line: #353b45;
-  --grid: #272c34;
-  --ink: #f0f2f5;
-  --muted: #a4adba;
-  --accent: #f0f2f5;
-  --on-accent: #14171c;
-  --region: #f2c230;
-  --upper: #4a94f0;
-  --lower: #e8604c;
-  --danger: #ffab9d;
+  --ground: #150f33;
+  --panel: #1f1749;
+  --line: #45378a;
+  --grid: #2e2464;
+  --ink: #f6f2ff;
+  --muted: #b9aee6;
+  --accent: #ffd23f;
+  --accent-deep: #b98500;
+  --on-accent: #1e1547;
+  --region: #ffd23f;
+  --on-region: #1e1547;
+  --upper: #2f9ff0;
+  --lower: #f0508a;
+  --danger: #ff9dbd;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-on-region: var(--on-region);
   --color-line: var(--line);
   --color-grid: var(--grid);
   --color-ink: var(--ink);
@@ -45,23 +53,28 @@
   --color-lower: var(--lower);
   --color-danger: var(--danger);
   --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-pixel: 'Jersey 15', 'Schibsted Grotesk Variable', sans-serif;
   --font-serif: 'CMU Serif', 'Latin Modern Roman', 'Times New Roman', serif;
 }
 
 @layer base {
   body {
-    background: var(--ground);
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      var(--ground);
     color: var(--ink);
     font-family: var(--font-sans);
-    line-height: 1.55;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
-    font-weight: 500;
-    line-height: 1.15;
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
     text-wrap: balance;
   }
   button,
@@ -86,21 +99,34 @@
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold transition-colors disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 py-2 font-semibold transition-colors disabled:opacity-50;
 }
 
 @layer components {
   .btn-main {
-    @apply btn bg-accent text-on-accent hover:opacity-90;
+    @apply btn bg-accent font-pixel text-2xl! font-normal text-on-accent;
+    box-shadow: 0 5px 0 var(--accent-deep);
+    transition: transform 80ms, box-shadow 80ms;
+  }
+  .btn-main:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--accent-deep);
+  }
+  .tile {
+    @apply rounded-sm border-2 border-line bg-panel;
+  }
+  .bar {
+    background: repeating-linear-gradient(90deg, var(--region) 0 10px, transparent 10px 12px);
+    transition: width 300ms steps(12);
   }
   .btn-quiet {
-    @apply btn border border-line text-ink hover:border-muted;
+    @apply btn border-2 border-line bg-panel text-ink hover:border-region;
   }
   .btn-text {
     @apply btn px-3 font-medium text-muted hover:text-ink;
   }
   .field {
-    @apply min-h-11 rounded-lg border border-line px-3 text-ink;
+    @apply min-h-11 rounded-sm border-2 border-line bg-panel px-3 text-ink;
   }
 }
 
@@ -121,6 +147,8 @@
   margin-top: 1.9rem;
 }
 .article h2 {
+  font-family: var(--font-serif);
+  letter-spacing: 0;
   font-size: 1.4rem;
   font-weight: 700;
 }

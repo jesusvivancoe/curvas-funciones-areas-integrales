@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { API_URL, getExamples } from '../lib/api'
 import { REPO, t } from '../lib/texts'
 import type { Example } from '../lib/types'
-import { Icon } from './Icon'
+import { LEVELS } from './Levels'
+import { PixelIcon } from './PixelIcon'
+
+/** One to three: a plain outline, corners or holes, a confusing background. */
+const DIFFICULTY: Record<string, number> = { leaf: 1, coin: 1, toast: 2, washer: 2, lake: 3 }
 
 export function Home({ onPick, onExample }: { onPick: () => void; onExample: (e: Example) => void }) {
   const [examples, setExamples] = useState<Example[]>([])
@@ -19,22 +23,20 @@ export function Home({ onPick, onExample }: { onPick: () => void; onExample: (e:
   useEffect(load, [load])
 
   return (
-    <main className="mx-auto max-w-2xl px-5 pt-6 text-center sm:pt-9">
-      <h1 className="text-[2rem] sm:text-5xl">{t('title')}</h1>
+    <main className="mx-auto max-w-3xl px-5 pt-6 text-center sm:pt-10">
+      <h1 className="text-5xl sm:text-7xl">{t('title')}</h1>
 
       <button
         onClick={onPick}
-        className="group mt-7 flex w-full flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-line px-5 py-10 transition-colors hover:border-region hover:bg-region/8 sm:py-12"
+        className="group mt-7 flex w-full flex-col items-center gap-4 rounded-sm border-3 border-dashed border-line bg-panel px-5 py-8 transition-colors hover:border-region sm:py-10"
       >
-        <span className="grid size-18 place-items-center rounded-full bg-region text-[#15181d]">
-          <Icon name="photo" className="size-9" />
-        </span>
-        <span className="font-serif text-2xl sm:text-3xl">{t('cta')}</span>
+        <PixelIcon name="camera" className="size-20 text-region transition-transform group-hover:-translate-y-1" />
+        <span className="font-pixel text-4xl sm:text-5xl">{t('cta')}</span>
         <span className="text-muted">{t('ctaHint')}</span>
       </button>
 
       <section className="mt-9" aria-labelledby="examples">
-        <h2 id="examples" className="text-lg text-muted">
+        <h2 id="examples" className="text-2xl sm:text-3xl">
           {t('examples')}
         </h2>
         {failed && (
@@ -54,13 +56,37 @@ export function Home({ onPick, onExample }: { onPick: () => void; onExample: (e:
                   alt=""
                   width={e.width}
                   height={e.height}
-                  className="aspect-square w-full rounded-xl object-cover outline-region group-hover:outline-3"
+                  className="aspect-square w-full rounded-sm object-cover outline-region group-hover:outline-4"
                 />
-                <span className="mt-1.5 block font-serif text-sm sm:text-base">{e.title}</span>
+                <span className="mt-1.5 block text-sm font-semibold sm:text-base">{e.title}</span>
+                <span className="flex justify-center gap-0.5" role="img" aria-label={`${t('difficulty')}: ${DIFFICULTY[e.id] ?? 2}/3`}>
+                  {[1, 2, 3].map((n) => (
+                    <PixelIcon key={n} name="star" className={`size-3.5 ${n <= (DIFFICULTY[e.id] ?? 2) ? 'text-region' : 'text-line'}`} />
+                  ))}
+                </span>
               </button>
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mt-14 text-left" aria-labelledby="story">
+        <h2 id="story" className="text-4xl">
+          {t('storyTitle')}
+        </h2>
+        <p className="mt-3 max-w-[62ch] text-lg text-muted">{t('story')}</p>
+        <ol className="mt-5 grid gap-3 sm:grid-cols-4">
+          {LEVELS.map((l) => (
+            <li key={l.name} className="tile flex gap-4 p-4 sm:flex-col sm:gap-3">
+              <PixelIcon name={l.icon} className="size-12 text-region" />
+              <div>
+                <h3 className="text-2xl leading-none">{l.name}</h3>
+                <p className="text-sm text-muted">{l.era}</p>
+                <p className="mt-1">{l.idea}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <footer className="mt-8 flex flex-wrap justify-center gap-x-5 pb-6 text-sm text-muted">

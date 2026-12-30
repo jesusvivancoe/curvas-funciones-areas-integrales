@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
 import { Editor, type Selection } from './components/Editor'
+import { Guess } from './components/Guess'
 import { Header } from './components/Header'
 import { Home } from './components/Home'
 import { Steps } from './components/Steps'
 import { analyze, ApiError, checkFile, getExampleFile, segment } from './lib/api'
+import { guessPoints, newGame, total, type Game } from './lib/game'
 import { loadImage } from './lib/mask'
 import { errorText, t } from './lib/texts'
 import type { Analysis, Example, Scale, Segmentation } from './lib/types'
@@ -43,6 +45,9 @@ export default function App() {
   const [result, setResult] = useState<Analysis | null>(null)
   const [work, setWork] = useState<'segmenting' | 'calculating' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [game, setGame] = useState<Game>(newGame)
+  /** undefined: not asked yet for this photo. null: skipped. */
+  const [guess, setGuess] = useState<{ value: number; points: number } | null | undefined>()
   const [dropping, setDropping] = useState(false)
 
   const home = useCallback(() => {
@@ -85,6 +90,7 @@ export default function App() {
           })
           setSelection(null)
           setResult(null)
+          setGuess(undefined)
           setJob((old) => {
             if (old) URL.revokeObjectURL(old.url)
             return {
@@ -131,7 +137,7 @@ export default function App() {
       }}
       onDrop={onDrop}
     >
-      <Header onHome={home}>
+      <Header onHome={home} points={total(game)}>
         <Steps
           current={!job ? 0 : result ? 2 : 1}
           onGo={(step) => (step === 0 ? home() : setResult(null))}
@@ -178,13 +184,32 @@ export default function App() {
           onEmpty={() => setError('empty_selection')}
         />
       )}
-      {job && result && selection && (
+      {job && result && guess === undefined && (
+        <Guess
+          a={result}
+          imageUrl={job.url}
+          onDone={(value) => {
+            window.scrollTo({ top: 0 })
+            if (value === null) return setGuess(null)
+            const real = (100 * result.area_px2) / (result.image.width * result.image.height)
+            const points = guessPoints(value, real)
+            setGuess({ value, points })
+            setGame((g) => ({ ...g, guess: Math.max(g.guess, points) }))
+          }}
+        />
+      )}
+      {job && result && selection && guess !== undefined && (
         <Suspense fallback={null}>
           <Result
             a={result}
             imageUrl={job.url}
             trueArea={job.trueArea}
             busy={work !== null}
+            game={game}
+            guess={guess}
+            onQuiz={(level, points) =>
+              setGame((g) => ({ ...g, quiz: { ...g.quiz, [level]: points } }))
+            }
             onDegree={(d) => void calculate(job.file, selection, d)}
             onFigure={async () => {
               const r = await run('calculating', () =>
@@ -204,7 +229,7 @@ export default function App() {
       {work && <Working label={t(work)} />}
       {dropping && (
         <div className="pointer-events-none fixed inset-3 z-30 grid place-items-center border-4 border-dashed border-accent bg-ground/85">
-          <p className="font-serif text-3xl">{t('dropNow')}</p>
+          <p className="font-pixel text-3xl">{t('dropNow')}</p>
         </div>
       )}
     </div>

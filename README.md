@@ -13,13 +13,16 @@
 1. **Contorno.** OpenCV propone una selección, sin API de pago ni modelos que descargar.
 2. **Revisión.** Tú la corriges: añades, quitas, encierras el objeto en un recuadro o dibujas su contorno. Un contorno automático nunca se presenta como correcto.
 3. **Integral.** Los bordes se ajustan con funciones y se integran de forma simbólica. Las formas con huecos o esquinas se dividen en piezas.
-4. **Explicación.** Una versión matemática, compuesta como un artículo de LaTeX con ecuaciones numeradas, y otra sencilla para quien empieza.
+4. **Cuatro niveles.** La historia del cálculo de áreas, aplicada a tu objeto: la fórmula de la figura conocida más parecida, las coordenadas, las franjas que se vuelven integral y el conteo por computador. Cada nivel muestra su área, su precisión y un reto.
+5. **Explicación.** Una versión matemática, compuesta como un artículo de LaTeX con ecuaciones numeradas, y otra sencilla para quien empieza.
+
+Antes de ver el resultado puedes estimar qué parte de la foto ocupa el objeto. La estimación y los retos dan puntos, y todo se puede saltar.
 
 El área está en píxeles cuadrados salvo que marques en la foto algo de longitud conocida. Con esa referencia se obtiene en mm², cm², m² o in², con un rango de error.
 
-| Inicio | Selección | Explicación |
+| Inicio | Selección | Nivel 3: cálculo integral |
 |---|---|---|
-| ![Inicio](docs/images/inicio.png) | ![Selección](docs/images/seleccion.png) | ![Explicación con ecuaciones numeradas](docs/images/explicacion.png) |
+| ![Inicio](docs/images/inicio.png) | ![Selección](docs/images/seleccion.png) | ![Franjas sobre la hoja](docs/images/nivel3.png) |
 
 ## Ejecutarlo en tu computadora
 

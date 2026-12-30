@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import App from '../App'
 import Result from '../components/Result'
 import { int, texInt } from '../lib/format'
+import { newGame } from '../lib/game'
 import type { Analysis } from '../lib/types'
 import raw from './fixtures.json'
 
@@ -28,8 +29,8 @@ const upload = (file: File) =>
   })
 
 function result(a: Analysis, props = {}) {
-  const spies = { onDegree: vi.fn(), onFigure: vi.fn(), onAdjust: vi.fn(), onOther: vi.fn() }
-  render(<Result a={a} imageUrl="blob:x" trueArea={null} busy={false} {...spies} {...props} />)
+  const spies = { onDegree: vi.fn(), onFigure: vi.fn(), onAdjust: vi.fn(), onOther: vi.fn(), onQuiz: vi.fn() }
+  render(<Result a={a} imageUrl="blob:x" trueArea={null} busy={false} game={newGame} guess={null} {...spies} {...props} />)
   return spies
 }
 
@@ -112,7 +113,7 @@ describe('result', () => {
 
   it('switches between the two explanations with mouse and keyboard', async () => {
     result(circle)
-    const panel = screen.getByRole('tabpanel')
+    const panel = document.querySelector<HTMLElement>('#steps')!
     expect(within(panel).getByText('La integral')).toBeVisible()
     await userEvent.click(screen.getByRole('tab', { name: 'Fácil de entender' }))
     expect(within(panel).getByText('Cúbrelo con cuadraditos')).toBeVisible()
@@ -127,20 +128,41 @@ describe('result', () => {
     expect(document.querySelector('.katex-error')).toBeNull()
   })
 
-  it('draws the strips on demand and reports their sum', async () => {
+  it('walks the four levels with real numbers', async () => {
     result(circle)
-    expect(document.querySelector('[data-layer=strips]')).toBeNull()
-    await userEvent.click(screen.getByLabelText('Franjas'))
+    const tab = (name: RegExp) => screen.getByRole('tab', { name })
+    expect(document.querySelector('[data-layer=classic]')).toBeInTheDocument()
+    expect(screen.getByText('un círculo')).toBeVisible()
+    await userEvent.click(tab(/Geometría analítica/))
+    expect(document.querySelectorAll('[data-layer=analytic] rect')).toHaveLength(
+      circle.journey.analytic.vertices)
+    await userEvent.click(tab(/Cálculo integral/))
     fireEvent.change(screen.getByRole('slider'), { target: { value: '8' } })
     expect(document.querySelectorAll('[data-layer=strips] rect')).toHaveLength(8)
     const eight = circle.strip_series.find((s) => s.n === 8)!
-    expect(screen.getByRole('status')).toHaveTextContent(
-      plain(int(eight.area)))
+    expect(screen.getByTestId('level-area').innerHTML).toContain(texInt(eight.area))
+    await userEvent.click(screen.getByRole('button', { name: 'Llevar al límite' }))
+    expect(document.querySelectorAll('[data-layer=curves] path')).toHaveLength(2)
+    await userEvent.click(tab(/Computación/))
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '40' } })
+    expect(document.querySelector('[data-layer=pixels]')).toHaveAttribute(
+      'data-cells', String(circle.mask_pixels))
+  })
+
+  it('gives 100 points at the first try and 50 later', async () => {
+    const spies = result(circle)
+    await userEvent.click(screen.getByRole('button', { name: /Siempre, si mides/ }))
+    expect(spies.onQuiz).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: /de verdad un triángulo/ }))
+    expect(spies.onQuiz).toHaveBeenLastCalledWith(0, 50)
+    await userEvent.click(screen.getByRole('tab', { name: /Cálculo integral/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'A la integral' }))
+    expect(spies.onQuiz).toHaveBeenLastCalledWith(2, 100)
   })
 
   it('typesets the text and numbers the equations', () => {
     result(circle)
-    const panel = screen.getByRole('tabpanel')
+    const panel = document.querySelector<HTMLElement>('#steps')!
     expect(panel.querySelectorAll('p .katex').length).toBeGreaterThan(10)
     const total = circle.explanations.math.reduce((n, s) => n + s.latex.length, 0)
     expect(within(panel).getByText(`(${total})`)).toBeInTheDocument()

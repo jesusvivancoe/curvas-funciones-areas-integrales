@@ -1,3 +1,4 @@
+import '@fontsource/jersey-15'
 import '@fontsource-variable/schibsted-grotesk'
 import '@fontsource/cmu-serif/500.css'
 import '@fontsource/cmu-serif/500-italic.css'

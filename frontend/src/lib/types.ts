@@ -96,6 +96,16 @@ export interface Analysis {
     mismatch_percent: number
     degree: number | null
   }
+  journey: {
+    classic: {
+      shape: 'rectangle' | 'circle' | 'ellipse' | 'triangle'
+      area: number
+      latex: string
+      overlap_percent: number
+      points: [number, number][]
+    }
+    analytic: { area: number; vertices: number; polygons: [number, number][][] }
+  }
   strip_series: { n: number; area: number }[]
   region: { x: [number, number]; y: [number, number]; holes: number; components: number }
   slices: Slices

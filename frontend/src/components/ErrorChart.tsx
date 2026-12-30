@@ -26,7 +26,7 @@ export function ErrorChart({ a }: { a: Analysis }) {
             <YAxis width={56} {...axis} tickFormatter={(v: number) => `${+v.toFixed(2)} %`} />
             <Tooltip
               contentStyle={{
-                background: 'var(--ground)', border: '1px solid var(--line)', borderRadius: 4,
+                background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 4,
                 fontFamily: 'var(--font-serif)',
               }}
               itemStyle={{ color: 'var(--ink)' }}
@@ -37,7 +37,7 @@ export function ErrorChart({ a }: { a: Analysis }) {
               ]}
             />
             <Line dataKey="e" stroke="var(--upper)" strokeWidth={2} isAnimationActive={false}
-              dot={{ r: 4, fill: 'var(--upper)', stroke: 'var(--ground)', strokeWidth: 2 }} activeDot={{ r: 6 }} />
+              dot={{ r: 4, fill: 'var(--upper)', stroke: 'var(--panel)', strokeWidth: 2 }} activeDot={{ r: 6 }} />
           </LineChart>
         </ResponsiveContainer>
       </div>

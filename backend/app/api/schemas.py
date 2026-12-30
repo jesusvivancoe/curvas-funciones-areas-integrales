@@ -85,6 +85,25 @@ class Integral(BaseModel):
     degree: int | None
 
 
+class Classic(BaseModel):
+    shape: Literal["rectangle", "circle", "ellipse", "triangle"]
+    area: float
+    latex: str
+    overlap_percent: float = Field(description="Intersection over union with the selection")
+    points: list[list[float]]
+
+
+class Analytic(BaseModel):
+    area: float
+    vertices: int
+    polygons: list[list[list[float]]]
+
+
+class Journey(BaseModel):
+    classic: Classic
+    analytic: Analytic
+
+
 class StripPoint(BaseModel):
     n: int
     area: float
@@ -157,6 +176,7 @@ class AnalyzeResponse(BaseModel):
     edge_range_px2: list[float] = Field(description="Area if the edge moved one pixel in or out")
     methods: list[Method]
     integral: Integral
+    journey: Journey
     strip_series: list[StripPoint]
     region: RegionInfo
     slices: Slices

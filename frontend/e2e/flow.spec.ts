@@ -13,6 +13,10 @@ async function upload(page: Page, file: string) {
 const share = async (page: Page) => Number(await page.locator('canvas').getAttribute('data-share'))
 const calculate = async (page: Page) => {
   await page.getByRole('button', { name: 'Sí, calcular el área' }).click()
+  // The estimate is asked once per photo.
+  const skip = page.getByRole('button', { name: 'Saltar' })
+  await expect(skip.or(page.getByTestId('area'))).toBeVisible()
+  if (await skip.isVisible()) await skip.click()
   await expect(page.getByTestId('area')).toBeVisible()
 }
 async function drag(page: Page, points: [number, number][]) {
@@ -38,7 +42,7 @@ test('upload, check, calculate and read both explanations', async ({ page }) => 
   await calculate(page)
   const area = await value(page, 'area')
   expect(Math.abs(area / 149061.2 - 1)).toBeLessThan(0.015)
-  await expect(page.locator('[data-layer=curves] path')).toHaveCount(2)
+  await expect(page.locator('[data-layer=classic]')).toBeVisible()
   await expect(page.locator('.katex-error')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: /La integral$/ })).toBeVisible()
   await page.getByRole('tab', { name: 'Fácil de entender' }).click()
@@ -142,7 +146,7 @@ test('a file that only pretends to be an image is refused', async ({ page }) => 
 test('strips, fit and downloads', async ({ page }) => {
   await upload(page, example('washer.jpg'))
   await calculate(page)
-  await page.getByText('Franjas', { exact: true }).click()
+  await page.getByRole('tab', { name: /Cálculo integral/ }).click()
   await page.getByRole('slider').fill('10')
   await expect(page.locator('[data-layer=strips] rect')).toHaveCount(14)
   await page.getByText('Tipo de curva').click()
@@ -162,4 +166,21 @@ test('the steps lead back without losing the photo', async ({ page }) => {
   await expect(page.locator('canvas[data-ready=true]')).toBeVisible()
   await steps.getByRole('button', { name: /Foto/ }).click()
   await expect(page.getByRole('button', { name: /Elige una foto/ })).toBeVisible()
+})
+
+test('estimate, levels and challenges add up to the top rank', async ({ page }) => {
+  await upload(page, example('leaf.jpg'))
+  await page.getByRole('button', { name: 'Sí, calcular el área' }).click()
+  await page.getByRole('slider', { name: 'Tu estimación, en porcentaje' }).fill('20')
+  await page.getByRole('button', { name: 'Comprobar' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Dijiste 20 %' })).toBeVisible()
+  const answers = [/de verdad un triángulo/, /con ecuaciones/, /A la integral/, /correcto para ese contorno/]
+  for (const [i, name] of answers.entries()) {
+    await page.locator(`#level-${i}`).click()
+    await page.getByRole('button', { name }).click()
+    await noSidewaysScroll(page)
+  }
+  const points = Number(/\d+/.exec(await page.getByTestId('points').innerText())![0])
+  expect(points).toBeGreaterThanOrEqual(498)
+  expect(points).toBeLessThanOrEqual(500)
 })

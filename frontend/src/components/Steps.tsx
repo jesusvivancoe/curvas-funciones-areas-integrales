@@ -6,13 +6,13 @@ const STEPS = ['stepPhoto', 'stepSelect', 'stepIntegral'] as const
 export function Steps({ current, onGo }: { current: 0 | 1 | 2; onGo: (step: 0 | 1) => void }) {
   return (
     <nav aria-label={t('steps')}>
-      <ol className="mx-auto flex max-w-md items-center font-serif text-base sm:text-lg">
+      <ol className="mx-auto flex max-w-md items-center text-base">
         {STEPS.map((key, i) => {
           const dot = (
             <span
-              className={`grid size-7 place-items-center rounded-full border text-sm ${
+              className={`grid size-7 place-items-center rounded-sm border-2 font-pixel text-xl ${
                 i === current
-                  ? 'border-region bg-region text-[#15181d]'
+                  ? 'border-region bg-region text-on-region'
                   : i < current
                     ? 'border-ink text-ink'
                     : 'border-line text-muted'

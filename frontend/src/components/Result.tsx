@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { int, percent, sig, texInt } from '../lib/format'
+import type { Game } from '../lib/game'
 import { t } from '../lib/texts'
 import type { Analysis } from '../lib/types'
 import { ErrorChart } from './ErrorChart'
 import { Explanation } from './Explanation'
 import { Icon } from './Icon'
-import { RegionPlane } from './RegionPlane'
+import { Levels } from './Levels'
 import { Tex } from './Tex'
 
 interface Props {
@@ -17,6 +18,10 @@ interface Props {
   onFigure: () => Promise<string | null>
   onAdjust: () => void
   onOther: () => void
+  game: Game
+  /** The estimate made before seeing the answer, if any. */
+  guess: { value: number; points: number } | null
+  onQuiz: (level: number, points: number) => void
 }
 
 function download(href: string, name: string) {
@@ -27,7 +32,7 @@ function download(href: string, name: string) {
 }
 
 export default function Result({
-  a, imageUrl, trueArea, busy, onDegree, onFigure, onAdjust, onOther,
+  a, imageUrl, trueArea, busy, onDegree, onFigure, onAdjust, onOther, game, guess, onQuiz,
 }: Props) {
   const [preparing, setPreparing] = useState(false)
   const p = a.physical
@@ -53,26 +58,30 @@ export default function Result({
   return (
     <main className="mx-auto max-w-3xl px-5 pt-5 pb-16">
       <section className="text-center">
-        <h1 className="text-lg text-muted">{t(p ? 'areaReal' : 'area')}</h1>
+        <h1 className="text-2xl text-muted">{t(p ? 'areaReal' : 'area')}</h1>
         <p className="mt-1 text-5xl sm:text-6xl" data-testid="area" data-value={p ? p.area : a.area_px2}>
           <Tex>{`${p ? sig(p.area) : texInt(a.area_px2)}${unit}`}</Tex>
         </p>
-        <p className="mt-2 font-serif text-muted">
+        <p className="mt-2 text-muted">
           {t('margin')}: <Tex>{low!}</Tex> {t('to')} <Tex>{`${high}${unit}`}</Tex>
         </p>
         {trueArea !== null && (
-          <p className="font-serif text-muted" data-testid="true-area" data-value={trueArea}>
+          <p className="text-muted" data-testid="true-area" data-value={trueArea}>
             {t('trueArea')}: <Tex>{`${texInt(trueArea)}\\ \\text{px}^2`}</Tex> (
             {percent((100 * (a.area_px2 - trueArea)) / trueArea)})
           </p>
         )}
-        <div className="mt-3 text-lg">
-          <Tex block>{a.latex.with_result}</Tex>
-        </div>
+        {guess && (
+          <p className="mt-2 text-lg" role="status">
+            {t('guessWas')} {guess.value} % {t('guessReal')}{' '}
+            {((100 * a.area_px2) / (a.image.width * a.image.height)).toFixed(1)} %:{' '}
+            <b className="font-pixel text-3xl font-normal">+{guess.points}</b>
+          </p>
+        )}
       </section>
 
-      <div className="mt-4">
-        <RegionPlane a={a} imageUrl={imageUrl} />
+      <div className="mt-7">
+        <Levels a={a} imageUrl={imageUrl} game={game} onQuiz={onQuiz} />
       </div>
       <div className="mt-5 mb-10 flex flex-wrap justify-center gap-x-2">
         <button className="btn-text" onClick={onAdjust} disabled={busy}>
@@ -85,9 +94,12 @@ export default function Result({
         </button>
       </div>
 
-      <Explanation a={a} />
+      <h2 className="mb-2 text-center text-3xl sm:text-4xl">{t('solution')}</h2>
+      <div className="tile px-4 py-5 sm:px-8">
+        <Explanation a={a} />
+      </div>
 
-      <div className="mt-12 border-b border-line">
+      <div className="tile mt-8 px-4 sm:px-6">
         {a.integral.kind === 'pieces' && (
           <Fold title={t('pieces')}>
             {a.latex.pieces.map((tex, i) => (
@@ -148,8 +160,8 @@ export default function Result({
 
 function Fold({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="group border-t border-line">
-      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between font-serif text-lg [&::-webkit-details-marker]:hidden">
+    <details className="group border-t-2 border-line first:border-t-0">
+      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between font-pixel text-2xl [&::-webkit-details-marker]:hidden">
         {title}
         <svg viewBox="0 0 20 20" className="size-4 text-muted transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <path d="m4 7 6 6 6-6" />

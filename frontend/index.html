@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,15 +8,14 @@
       name="description"
       content="Sube una foto, descubre su área y aprende la integral que la explica. Gratis y de código abierto."
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#150f33" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
       try {
         const saved = localStorage.getItem('iv-theme')
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.classList.toggle('dark', saved !== 'light')
       } catch {
-        /* storage can be blocked: keep the light theme */
+        /* storage can be blocked: keep the default theme */
       }
     </script>
   </head>

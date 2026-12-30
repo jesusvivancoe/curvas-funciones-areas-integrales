@@ -1,23 +1,30 @@
 import type { ReactNode } from 'react'
+import { rank } from '../lib/game'
 import { APP, t } from '../lib/texts'
 import { useTheme } from '../lib/theme'
+import { PixelIcon } from './PixelIcon'
 
-export function Header({ onHome, children }: { onHome: () => void; children: ReactNode }) {
+export function Header({ onHome, points, children }: { onHome: () => void; points: number; children: ReactNode }) {
   const [dark, toggle] = useTheme()
   const label = t(dark ? 'toLight' : 'toDark')
   return (
-    <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-5 py-2 lg:flex-nowrap">
+    <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-5 py-2 lg:flex-nowrap">
       <button
         onClick={onHome}
         aria-label={`${APP}. ${t('home')}`}
-        className="flex min-h-11 items-center gap-2 text-left font-serif text-base leading-tight sm:text-xl"
+        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left font-pixel text-lg leading-none sm:text-2xl lg:flex-none"
       >
-        <span className="text-2xl italic" aria-hidden>
-          ∫
-        </span>
+        <PixelIcon name="calculus" className="size-7 text-region" />
         {APP}
       </button>
-      <div className="order-last w-full lg:order-none lg:w-104">{children}</div>
+      <div className="order-last w-full lg:order-none lg:w-96">{children}</div>
+      <div className="flex shrink-0 items-center gap-1">
+        <p className="flex items-center gap-1.5 font-pixel leading-none" title={rank(points)} data-testid="points">
+          <PixelIcon name="star" className="size-5 text-region" />
+          <span className="sr-only">{t('points')}: </span>
+          <span className="text-3xl">{points}</span>
+          <span className="hidden text-xl text-muted xl:inline">{rank(points)}</span>
+        </p>
       <button className="grid size-11 place-items-center rounded-full text-muted hover:text-ink" onClick={toggle} aria-label={label} title={label}>
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
           {dark ? (
@@ -30,6 +37,7 @@ export function Header({ onHome, children }: { onHome: () => void; children: Rea
           )}
         </svg>
       </button>
+      </div>
     </header>
   )
 }
